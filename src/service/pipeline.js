@@ -74,6 +74,12 @@ export const PIPELINE_DEFAULTS = Object.freeze({
    */
   historySize: 0,
   /**
+   * The streamer's earlier messages, each with the first replies chat gave, that a reply
+   * to a new streamer message gets as its memory (contextBuilder.js memoryLines). Plain
+   * sentences, not chat lines, so there's no "viewer: text" format to copy. 0 turns it off.
+   */
+  memorySize: 3,
+  /**
    * Show partial text while the model is still generating. Off: a reply reaches the chat
    * only once it's complete and has passed the reply check, so failed, cut-off or
    * unsafe text is never shown; the game animates the line in instead. A line can't be
@@ -149,6 +155,7 @@ export default function startPipeline(bus, emit, deps = {}) {
   const counts = { template: 0, scripted: 0, ai: 0, fallback: 0 };
   const failures = {};
   const history = [];
+  const memory = []; // the streamer's messages and the replies to them, oldest first
   const queue = []; // model replies waiting their turn, oldest first
   const active = new Map(); // message id -> { controller, task }
   const started = new Set(); // ids of streamed messages that have had an update
@@ -160,6 +167,11 @@ export default function startPipeline(bus, emit, deps = {}) {
   const pacer = createPacer({ maxPerSecond: limits.maxMessagesPerSecond, now });
   let coalesced = 0;
   let stopped = false;
+
+  /** What a new streamer message's prompt remembers: a copy, so later replies don't leak in. */
+  function memorySnapshot() {
+    return memory.map(({ said, spoken, replies }) => ({ said, spoken, replies: [...replies] }));
+  }
 
   function remember(viewer, text) {
     history.push({ viewer, text });
@@ -188,6 +200,9 @@ export default function startPipeline(bus, emit, deps = {}) {
     counts[source]++;
     if (failure) failures[failure] = (failures[failure] ?? 0) + 1;
     remember(viewer, text);
+    if (ctx.kind === "chat") {
+      memory.find((m) => m.eventId === ctx.eventId)?.replies.push({ persona, text });
+    }
     const row = {
       eventId: ctx.eventId,
       source,
@@ -235,7 +250,12 @@ export default function startPipeline(bus, emit, deps = {}) {
    * arrives, and the deadline starts now too.
    */
   function replyWithModel(ctx, { persona, viewer, fallbackText }) {
-    const { system, prompt } = buildPrompt(ctx, { persona, streamerName, history: [...history] });
+    const { system, prompt } = buildPrompt(ctx, {
+      persona,
+      streamerName,
+      history: [...history],
+      memory: ctx.kind === "chat" ? memorySnapshot() : [],
+    });
     queue.push({
       ctx,
       persona,
@@ -417,6 +437,17 @@ export default function startPipeline(bus, emit, deps = {}) {
     }
 
     if (ctx.kind === "chat") remember(streamerName, ctx.facts.playerMessage);
+    // Remembered after its own prompt is built, so a message never remembers itself.
+    // Chat calls ("W in the chat") aren't worth remembering.
+    if (ctx.kind === "chat" && !token && limits.memorySize > 0) {
+      memory.push({
+        eventId: ctx.eventId,
+        said: ctx.facts.playerMessage,
+        spoken: ctx.facts.spoken === true,
+        replies: [],
+      });
+      while (memory.length > limits.memorySize) memory.shift();
+    }
   });
 
   return {
