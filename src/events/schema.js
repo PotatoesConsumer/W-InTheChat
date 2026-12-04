@@ -45,6 +45,10 @@ export const GAME_EVENTS = Object.freeze({
   streak: { importance: IMPORTANCE.MAJOR, phrase: "went on a kill streak without getting hit" },
   close_call: { importance: IMPORTANCE.MAJOR, phrase: "barely survived a wave on low health" },
   new_best: { importance: IMPORTANCE.MAJOR, phrase: "reached their furthest wave yet" },
+  // Nothing has happened for a while (the game sends it after 20-40 s of silence, never
+  // in the study): viewers talk among themselves (pipeline.js replyWithConversation).
+  // Major so it gets the model in ai and per-persona lines in scripted. {scene}
+  quiet: { importance: IMPORTANCE.MAJOR, phrase: "has been quiet for a while", optional: true },
   // The optional camera (W11): {expression: "smiling" | "surprised" | "frowning"}. Minor,
   // so it gets fixed lines and never a model reply about the streamer's face.
   expression: { importance: IMPORTANCE.MINOR, phrase: "reacted on camera", optional: true },

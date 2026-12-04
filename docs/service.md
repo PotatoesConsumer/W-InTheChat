@@ -122,7 +122,58 @@ chat.send(createGameEvent("win", { score: 12 })); // never rejects
 - **Whole replies, checked first.** See [Showing replies](#showing-replies).
 - **Only `ctx.facts` reach the model** (via the context builder). Chat history is
   supported but off (`historySize: 0`): in the first runs qwen2.5:3b copied the history's
-  `viewer: text` format and invented follow-ups from it.
+  `viewer: text` format and invented follow-ups from it. What the streamer said earlier
+  does reach the model, as a [memory](#memory).
+
+### Memory
+
+Since 2026-12-04 a reply to something the streamer says (typed or spoken) remembers the
+streamer's last 3 messages and the first 2 replies each got (`memorySize: 3`;
+`memoryLines` in `src/ai/contextBuilder.js`). Without it, chat forgot a question the
+moment it was answered ("which one did you say?" got a blank). It's written as plain
+sentences, never as chat lines, with no viewer names, so there's no `viewer: text` format to
+copy, and the persona's own earlier answers are "you":
+
+```
+Earlier in this stream (use it only if the new message refers back to it; never repeat it):
+- the streamer typed "what should I buy first?", and you answered "medkit first".
+```
+
+Game events get no memory (their prompt is the event alone), replies to game events and chat
+calls aren't remembered, and a message is remembered only after its own prompt is built.
+Trial: `npm run ai:voice -- --memory` (follow-ups that need the memory, and a change of
+subject that shouldn't use it). On 2026-12-04, 16 replies each, no reply was rejected and
+none copied the memory's format: qwen2.5:3b 217 / 335 ms p50 / p95, used it about half the
+time; qwen3:4b-instruct-2507 245 / 425 ms, used it in nearly every follow-up and left it out
+on the change of subject (one reply repeated its own earlier line). The scripted condition
+has no model and no memory.
+
+**Across streams.** Ending a stream used to wipe it all. Now the game keeps chat's first
+reply to each of the player's messages in the stream's record (the profile, in the browser),
+and on Go live sends the last stream's last 2 to `POST /memory` (`carryOverMemory` in
+`src/ui/profile.js`, checked by `checkCarryOver`: at most 2 exchanges of known personas,
+200 characters a line). They come first in the memory as "Last stream, ...", and this
+pipeline's own memory starts empty, since it belonged to the stream before. Never in the
+study or the bot: their links keep no history.
+
+### Quiet moments
+
+When nothing happens for a while (no event, nothing said, no chat line), the game sends
+the optional major event `quiet` (`src/game/quiet.js`: after a random 20-40 s, never
+while offline or paused, never in the study or the bot). The pipeline answers with viewers
+talking among themselves (`replyWithConversation`): 2-5 lines (`conversationLines`), each
+from a different persona than the one before (`PERSONA_WEIGHTS.quiet`), 1.5-4 s apart
+(`conversationGapMs`). The first asks for small talk with chat, not with the streamer; each
+next one gets the conversation so far, as plain sentences with no viewer names, and answers
+the last line. Who speaks, how many lines and the pauses are drawn from the event's roll,
+so the same events give the same speakers. The scripted condition shows the same speakers
+with fixed lines (`SCRIPTED_LINES.*.quiet`). A quiet moment makes no sound and moves no stats.
+
+The game decides when it's quiet, not the service: the service never routes on timing.
+Trial on 2026-12-04 (3 conversations each): qwen3:4b-instruct-2507 read like viewers
+chatting (questions and answers to each other; once a line repeated the one before);
+qwen2.5:3b drifted and once answered with instructions ("Sure thing, fan. Just make it a
+funny one-liner...").
 
 ### Showing replies
 
@@ -193,6 +244,9 @@ In `PIPELINE_DEFAULTS`. The timeouts and `maxTokens` were set from the W08 lapto
 | `streamPartials` | false |
 | `minStreamChars` (only with `streamPartials`) | 12 |
 | `historySize` | 0 (off) |
+| `memorySize` (the streamer's messages remembered) | 3 |
+| `conversationLines` (a quiet moment's lines) | 2-5 |
+| `conversationGapMs` | 1500-4000 |
 | `aiPersonas` | fan, hater, backseat, lurker |
 | `coalesceWindowMs` (same as `QA_LIMITS`) | 2000 |
 | `repeatReplyEvery` | 5 |

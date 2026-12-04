@@ -35,6 +35,7 @@ export const EVENT_LINES = Object.freeze({
   streak: Object.freeze(["on fire 🔥", "cant miss", "who is stopping this"]),
   close_call: Object.freeze(["HOW are you alive", "1 hp gamer", "my heart"]),
   new_best: Object.freeze(["NEW PB!!", "record broken", "history made"]),
+  quiet: Object.freeze(["chat's quiet today", "anyone still here?", "lurkers rise up"]),
   horror_start: Object.freeze([
     "nope nope nope",
     "lights off, chat 👀",
@@ -69,6 +70,12 @@ export const SCRIPTED_LINES = Object.freeze({
     streak: Object.freeze(["you are unstoppable rn", "streak goes on!! 🔥", "keep it going!!"]),
     close_call: Object.freeze(["HOW did you survive that", "my heart cant take this", "CLUTCH"]),
     new_best: Object.freeze(["NEW PERSONAL BEST!!", "history made today 🏆", "PB PB PB"]),
+    quiet: Object.freeze([
+      "anyone else watching this instead of sleeping",
+      "this stream is my comfort show ngl",
+      "ok who's been here since wave 1",
+      "chat what's everyone eating rn",
+    ]),
     chat: Object.freeze(["love this stream", "hi!! having a great time", "you got this"]),
   }),
   hater: Object.freeze({
@@ -81,6 +88,12 @@ export const SCRIPTED_LINES = Object.freeze({
     ]),
     close_call: Object.freeze(["that was pure luck", "almost threw it again", "barely, as usual"]),
     new_best: Object.freeze(["the old best was low anyway", "a new best? low bar", "fluke PB"]),
+    quiet: Object.freeze([
+      "I'm only here for the fails tbh",
+      "chat is carrying this stream",
+      "that's a weird take but ok",
+      "nobody asked lol",
+    ]),
     chat: Object.freeze(["less talking, more winning", "sure, sure", "says the one who just lost"]),
   }),
   backseat: Object.freeze({
@@ -105,6 +118,12 @@ export const SCRIPTED_LINES = Object.freeze({
       "dont take that risk",
     ]),
     new_best: Object.freeze(["could've been higher", "now do it faster", "you wasted time early"]),
+    quiet: Object.freeze([
+      "real talk, swift boots are underrated",
+      "they still haven't bought power shot btw",
+      "agree, they need to kite more",
+      "someone tell them about spread shot",
+    ]),
     chat: Object.freeze(["focus on the game", "obviously go left", "less chat, watch your timing"]),
   }),
   lurker: Object.freeze({
@@ -113,6 +132,7 @@ export const SCRIPTED_LINES = Object.freeze({
     streak: Object.freeze(["nice", "on a roll", "👀"]),
     close_call: Object.freeze(["yikes", "close one", "phew"]),
     new_best: Object.freeze(["pb", "nice pb", "gg"]),
+    quiet: Object.freeze(["lol", "true", "real", "👀"]),
     chat: Object.freeze(["hi", "just lurking", "no idea"]),
   }),
 });

@@ -74,9 +74,10 @@ test("a burst of donations keeps the newest few waiting, never the one on screen
   assert.equal(fx.queued, MAX_QUEUED_ALERTS - 1);
 });
 
-test("every major event has a sound, and banners only use catalog events", () => {
+test("every major event has a sound (but a quiet moment), and banners only use catalog events", () => {
   for (const [name, { importance }] of Object.entries(GAME_EVENTS)) {
-    if (importance === IMPORTANCE.MAJOR) assert.ok(SOUNDS[name], name);
+    if (name === "quiet") assert.equal(SOUNDS[name], undefined, "nothing happened: no sound");
+    else if (importance === IMPORTANCE.MAJOR) assert.ok(SOUNDS[name], name);
   }
   for (const name of Object.keys(BANNERS)) assert.ok(GAME_EVENTS[name], name);
 });

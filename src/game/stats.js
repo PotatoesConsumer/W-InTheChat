@@ -31,6 +31,7 @@ export const STAT_RULES = Object.freeze({
   streak: { hype: 12, followers: 2 },
   close_call: { hype: 10, followers: 1 },
   new_best: { hype: 15, followers: 5 },
+  quiet: { hype: 0, followers: 0 }, // chat talking among itself
   // The Dark House
   horror_start: { hype: 2, followers: 0 },
   key_found: { hype: 4, followers: 0 },

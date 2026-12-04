@@ -94,6 +94,13 @@ export function connectToService({
         ...(streamer !== undefined && { streamer }),
       });
     },
+    /**
+     * A new stream: tells the service what chat remembers from the last one
+     * (carryOverMemory in src/ui/profile.js). Never rejects.
+     */
+    setMemory(lastStream) {
+      return postJson("/memory", { lastStream });
+    },
     close() {
       source.close();
       onStatus("closed");

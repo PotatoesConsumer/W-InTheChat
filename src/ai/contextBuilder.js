@@ -6,8 +6,10 @@
  *
  * AI boundary (proposal): only `ctx.facts` from the event reaches the model. The
  * service-side fields (eventId, ts, name, importance) never go into the prompt. The
- * builder's own inputs are the persona, the streamer's display name and a few recent
- * chat lines, which docs/events.md allows the context builder to add.
+ * builder's own inputs are the persona, the streamer's display name, a few recent
+ * chat lines (off in the service) and, for the streamer's messages, a short memory of
+ * what they said earlier and what chat answered, which docs/events.md allows the
+ * context builder to add.
  *
  * Prompts stay short on purpose: prompt length is one of the first things the proposal
  * says to cut if local latency is too high.
@@ -20,6 +22,22 @@ export const CONTEXT_LIMITS = Object.freeze({
   maxHistory: 5,
   maxHistoryLineLength: 120,
   maxStreamerNameLength: 25,
+  /** Earlier exchanges in a chat prompt's memory, and replies kept per exchange. */
+  maxMemory: 3,
+  maxMemoryReplies: 2,
+  /** Exchanges from the last stream, before this stream's. */
+  maxLastStream: 2,
+  maxMemoryLineLength: 100,
+  /** Lines of a quiet conversation shown to the next speaker. */
+  maxConversation: 6,
+});
+
+/** How a persona is named in the memory: never a viewer name, so there's none to copy. */
+const MEMORY_LABELS = Object.freeze({
+  fan: "a fan",
+  hater: "a hater",
+  backseat: "a backseat gamer",
+  lurker: "a lurker",
 });
 
 /**
@@ -36,11 +54,18 @@ export const STREAMER_NAME = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} _.-]{0,24}$/u;
  * @param {string} [opts.streamerName] - How the streamer is named in the prompt.
  * @param {{viewer: string, text: string}[]} [opts.history] - Recent chat, oldest first.
  *   Only the last CONTEXT_LIMITS.maxHistory lines are used.
+ * @param {{said: string, spoken?: boolean, replies: {persona: string, text: string}[]}[]} [opts.memory] -
+ *   The streamer's earlier messages and chat's answers, oldest first; used only when
+ *   the streamer is talking (a playerMessage). Written as plain sentences, not
+ *   "viewer: text" lines: qwen2.5:3b copied that format (docs/service.md, "Memory").
+ * @param {{persona: string, text: string}[]} [opts.conversation] - For a quiet moment (the
+ *   `quiet` event): what viewers have said to each other so far, oldest first. Given
+ *   (even empty), the prompt asks for small talk with chat instead of a reaction.
  * @returns {Readonly<{persona: string, system: string, prompt: string}>}
  */
 export function buildPrompt(
   ctx,
-  { persona = "fan", streamerName = "the streamer", history = [] } = {},
+  { persona = "fan", streamerName = "the streamer", history = [], memory = [], conversation } = {},
 ) {
   if (!Object.hasOwn(PERSONA_PROMPTS, persona)) {
     throw new TypeError(
@@ -52,6 +77,7 @@ export function buildPrompt(
     throw new TypeError("ctx must be a context payload from toContext()");
   }
   if (!Array.isArray(history)) throw new TypeError("history must be an array");
+  if (!Array.isArray(memory)) throw new TypeError("memory must be an array");
 
   const name = oneLine(streamerName, CONTEXT_LIMITS.maxStreamerNameLength) || "the streamer";
   const lines = [];
@@ -64,7 +90,18 @@ export function buildPrompt(
     lines.push("Recent chat:", ...recent.map(([viewer, text]) => `${viewer}: ${text}`), "");
   }
 
-  if (typeof facts.playerMessage === "string") {
+  if (conversation !== undefined) {
+    if (!Array.isArray(conversation)) throw new TypeError("conversation must be an array");
+    lines.push(...chatterLines(conversation, { name, persona }));
+  } else if (typeof facts.playerMessage === "string") {
+    const earlier = memoryLines(memory, { name, persona });
+    if (earlier.length > 0) {
+      lines.push(
+        "Earlier in this stream (use it only if the new message refers back to it; never repeat it):",
+        ...earlier,
+        "",
+      );
+    }
     const how = facts.spoken === true ? "said on stream" : "typed in chat";
     // Where they are, so chat doesn't cheer a game that isn't running.
     if (facts.scene === "menu") {
@@ -89,6 +126,60 @@ export function buildPrompt(
     system: PERSONA_PROMPTS[persona].system,
     prompt: lines.join("\n"),
   });
+}
+
+/**
+ * A quiet moment: nothing is happening, so chat talks among itself. The first speaker
+ * starts some small talk; each next one answers the last line. Plain sentences again, no
+ * viewer names, and the persona's own lines are "you".
+ */
+function chatterLines(conversation, { name, persona }) {
+  const max = CONTEXT_LIMITS.maxMemoryLineLength;
+  const said = conversation
+    .slice(-CONTEXT_LIMITS.maxConversation)
+    .map((c) => [c?.persona, oneLine(c?.text, max)])
+    .filter(([who, text]) => text && (who === persona || Object.hasOwn(MEMORY_LABELS, who)));
+  const lines = [`Nothing is happening on stream right now, and chat is talking among itself.`];
+  if (said.length === 0) {
+    lines.push(
+      `Start some small talk with the other viewers, not with ${name}: about the stream, the game, or what you're up to while watching.`,
+    );
+  } else {
+    lines.push(
+      "The chat conversation so far:",
+      ...said.map(
+        ([who, text]) => `- ${who === persona ? "you" : MEMORY_LABELS[who]} said "${text}"`,
+      ),
+      `Answer the last message, talking to that viewer, not to ${name}. Add something new; don't repeat what was said.`,
+    );
+  }
+  return lines;
+}
+
+/**
+ * One sentence per earlier exchange: what the streamer said and who answered what. This
+ * persona's own answers are "you", so it can stay consistent with itself.
+ */
+function memoryLines(memory, { name, persona }) {
+  const max = CONTEXT_LIMITS.maxMemoryLineLength;
+  // The last stream's (saved in the player's browser, POST /memory) come first, then this
+  // stream's; each kept to its own cap so a busy stream doesn't push the last one out.
+  const before = memory.filter((m) => m?.lastStream === true).slice(-CONTEXT_LIMITS.maxLastStream);
+  const now = memory.filter((m) => m?.lastStream !== true).slice(-CONTEXT_LIMITS.maxMemory);
+  return [...before, ...now]
+    .map((m) => {
+      const said = oneLine(m?.said, max);
+      if (!said) return "";
+      const verb = m.spoken === true ? "said" : "typed";
+      const replies = (Array.isArray(m.replies) ? m.replies : [])
+        .slice(0, CONTEXT_LIMITS.maxMemoryReplies)
+        .map((r) => [r?.persona, oneLine(r?.text, max)])
+        .filter(([who, text]) => text && (who === persona || Object.hasOwn(MEMORY_LABELS, who)))
+        .map(([who, text]) => `${who === persona ? "you" : MEMORY_LABELS[who]} answered "${text}"`);
+      const when = m.lastStream === true ? "Last stream, " : "";
+      return `- ${when}${name} ${verb} "${said}"${replies.length ? `, and ${replies.join(" and ")}` : ""}.`;
+    })
+    .filter(Boolean);
 }
 
 /** `{score: 12, enemyType: "boss", solo: true}` -> `score 12, enemy type boss, solo yes` */
