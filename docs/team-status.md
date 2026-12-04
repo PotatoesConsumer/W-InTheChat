@@ -1,6 +1,8 @@
 # Team status and handoff
 
-Last updated 2026-11-12, for `feature/subtitles-setting` (voice subtitles are off by
+Last updated 2026-12-04, for `fix/chat-pops-in` (model replies pop into chat whole instead of
+being typed in letter by letter, which looked like the model generating unchecked text; the
+report's deviations table says so). Before that: `feature/subtitles-setting` (voice subtitles are off by
 default, with an on/off switch in the profile's stream settings; #45 had removed them).
 Before that: #44 (the donation alert is see-through), `feature/eval-set-shooter` (#36, Prin: the evaluation set
 rewritten for the wave shooter, `QA_LIMITS` from the laptop pilot; still a draft, freeze
@@ -116,7 +118,7 @@ Don't change these without talking to the team first. The reasons are in the lin
 | Decision | Why | Details |
 |----------|-----|---------|
 | `qwen2.5:3b` only, no Qwen3 | Qwen3's thinking step couldn't be turned off and missed the latency budget | `CLAUDE.md` |
-| The service sends each model reply **whole, once checked** (`streamPartials: false`); the game types it in | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
+| The service sends each model reply **whole, once checked** (`streamPartials: false`); it appears at once (the type-in effect is off since 2026-12-04: it looked like unchecked text being generated) | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
 | Model replies run **one at a time** from a first-in, first-out queue, with deadlines counted from event arrival | One 6 GB GPU; and routing on "is the model busy" made the same events get different chat | `docs/service.md` |
 | No routing decision may depend on timing | The same seed and events must give the same chat (`same-choices`) | `docs/pipeline-contract.md` |
 | Chat history is not sent to the model (`historySize: 0`) | The model copied the history's format and invented follow-ups | `docs/service.md` |

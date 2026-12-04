@@ -9,9 +9,10 @@
  * - Auto-scroll follows new messages while the list is scrolled to the bottom. If
  *   the player scrolls up to read, it stops following and shows a "New messages"
  *   button instead of yanking them back down.
- * - The service sends each model reply whole, once checked. A reply that arrives whole
- *   is typed in (typeInDelay) so chat still appears progressively. Multi-update
- *   (streamed) messages are shown as they come.
+ * - The service sends each model reply whole, once checked, and it pops into chat at
+ *   once, like a real chat line. Typing it in letter by letter (opts.typeIn: TYPE_IN)
+ *   is still there but off: it read as the model generating, though the text was
+ *   already checked. Multi-update (streamed) messages are shown as they come.
  */
 
 import { createChatLog } from "./chatLog.js";
@@ -38,8 +39,11 @@ const BADGES = Object.freeze({
 /** How close to the bottom (px) still counts as "at the bottom". */
 const STICK_THRESHOLD = 24;
 
-/** Typing speed for whole replies: ms per character, capped so long lines don't drag. */
+/** Typing speed for whole replies, if turned on: ms per character, capped so long lines don't drag. */
 export const TYPE_IN = Object.freeze({ msPerChar: 22, maxMs: 1100 });
+
+/** The default: whole replies appear at once. */
+export const NO_TYPING = Object.freeze({ msPerChar: 0, maxMs: 0 });
 
 /**
  * Delay between typed characters for a reply of this length, or 0 to show it at once.
@@ -55,11 +59,12 @@ export function typeInDelay(text, { msPerChar, maxMs } = TYPE_IN) {
  * @param {object} [opts]
  * @param {ReturnType<typeof createChatLog>} [opts.log]
  * @param {(text: string) => void} [opts.onSend] - Called with the trimmed text the player typed.
- * @param {{msPerChar: number, maxMs: number}} [opts.typeIn] - `msPerChar: 0` turns typing off.
+ * @param {{msPerChar: number, maxMs: number}} [opts.typeIn] - Off by default (NO_TYPING);
+ *   TYPE_IN types whole replies in.
  */
 export function createChatOverlay(
   root,
-  { log = createChatLog(), onSend = () => {}, typeIn = TYPE_IN } = {},
+  { log = createChatLog(), onSend = () => {}, typeIn = NO_TYPING } = {},
 ) {
   const doc = root.ownerDocument;
   const win = doc.defaultView;

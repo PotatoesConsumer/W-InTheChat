@@ -94,7 +94,7 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
 - `src/service/`: the chat service, spec in `docs/service.md`
   - `pipeline.js`: bus -> chat_message updates. Repeats are coalesced, minor events get
     templates, major events and player chat get a model reply from the persona the selector
-    picks (sent whole, once checked; the game types it in), failures get a fallback. Model
+    picks (sent whole, once checked; it appears at once), failures get a fallback. Model
     replies run one at a time from a FIFO queue, with deadlines from event arrival. No
     timing-based routing: the same seed and events must give the same chat.
   - `chatCalls.js`: chat calls ("W in the chat", "press F", "spam 🔥"): 3 viewers spam
@@ -218,7 +218,7 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
   greys, one purple accent, `overlay.css`. `chatLog.js` is the DOM-free state (streamed
   updates by id), `chatOverlay.js` renders it like Twitch chat (textContent only,
   "badge name: text", the name in its persona's colour, a sub badge for the Fan, VIP for
-  the Backseat Gamer, broadcaster for the player; sticky scroll, whole replies typed in),
+  the Backseat Gamer, broadcaster for the player; sticky scroll, whole replies appear at once),
   `statsHud.js` the follower/donation counters and hype meter in the info bar under the
   video,
   `studyPanel.js` the researcher's condition switch (F2, hidden by default; reloads with
