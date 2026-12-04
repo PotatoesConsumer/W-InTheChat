@@ -128,6 +128,52 @@ Don't change these without talking to the team first. The reasons are in the lin
 
 ## Shapphanyu (frontend / game): what's next
 
+0. **A second game, The Dark House (`feature/horror-game`), an extra outside the
+   study** (2 of 3 W10 pilot players asked for more games). 3D first person: find 3 keys
+   by flashlight in a dark house, then leave through the door before the monster catches
+   you (`src/game/horror/`). The flashlight is the only light; the monster is a
+   low-poly figure built from plain shapes, no model file. It draws at 960 x 540 off
+   screen whatever the screen size. On the dev PC (RTX 5060) the GPU sat at 2-4 % with
+   the house on screen and AI replies took 161-371 ms; **not measured on the RTX 4050
+   laptop yet** (`npm run benchmark` only drives the shooter).
+   - Its 5 events (`horror_start`, `key_found`, `monster_near`, `escaped`, `caught`)
+     are **minor and `optional`**: chat answers with fixed lines, the evaluation set
+     leaves them out, and no prompt changed. Typed chat still goes to the model, whose
+     prompts describe only the shooter, so a persona can mention waves. Teaching the
+     prompts which game is on is Sittipon's call, after the study.
+   - **Team calls:** Three.js from a CDN is a second exception to "no runtime
+     dependencies" (pinned 0.160.0, loaded only when the game opens, needs the internet
+     the first time). Keep it out of the study: participants play Wave Survival only.
+   - **Just Chatting, the base (`feature/just-chatting`)**, a third game that ties the
+     other two together (`src/game/base/`, `src/game/progress.js`). Wave Survival kills
+     drop wood (slimes, bats) and rock (brutes); escaping The Dark House pays dark matter
+     (1 / 3 / 5 by Haunted House level). You start outside, in a yard the camera
+     follows: fix the Haunted House (1 dark matter) to raise its level and buy horror
+     items, fix the Training Board (5 wood + 5 rock) for shooter boosts (Power shot +1 a
+     level becomes +2, then +3), and the Store button (top left) sells materials for donations (dearer
+     than coins, because they stay). Inside your house: a workbench in the top-right
+     corner crafts chairs, tables and wardrobes into the bag (button top right); place
+     them on the grid, right-click to move or pack them. A wardrobe makes clothes (looks
+     only, worn in Wave Survival). With the badge the ghost lives in the house: pet it or
+     talk to it for its upgrades (damage, flying speed, hit speed; dark matter only).
+     In Wave Survival the ghost flies to an enemy and hurts it: 0.4 a hit at level 0, so
+     5 hits for a slime. Haunted House levels: 2 is 5 keys in a bigger house with a
+     monster as fast as your walk, 3 is 8 keys, bigger again, a faster monster and less
+     stamina; the Haunted House menu picks which unlocked level you play. Horror items are bought once and kept; you carry one into a run: the sonar
+     is always on, energy (5 s) and the freeze gun (10 s) then cool down (20 s / 40 s).
+     The monster's footsteps play louder when it's near, from its side. Donations can now
+     come on a key, an escape and (rarely) petting the ghost. New minor, optional events:
+     `crafted`, `material_purchase` (spends donations like `coin_purchase`), `ghost_pet`.
+     **None of it reaches the study or the bot**: `perks.shooter()` is null there and
+     drops are off, so the shooter makes the same random draws and events as before.
+     Prices are a first guess; tune them after playing.
+   - **Badges** carry a reward from one game to another. Escaping the house earns the
+     **Ghost Friend** (`BADGES` in `src/ui/profile.js`, saved in this browser, listed on
+     the profile page): from the next Wave Survival run, a ghost helps the player
+     (it flies to an enemy and hurts it; levels in the base). Games get it as `perks.ghost()`, asked when a run starts. **Never
+     in the study or the benchmark** (`?session=`, `?bot=`): no badge is earned there and
+     the ghost stays off, so every participant plays the same shooter.
+
 0. **W09–W12, merged (#26):**
    - **Bug, important for the study: the study panel (AI chat / Scripted chat) was visible
      at startup** since #20. `.study-panel { display: flex }` beat the `hidden`

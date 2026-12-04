@@ -152,6 +152,34 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
     seeded random), which says which catalog event fires when; `waves.js` makes each
     wave harder; `shop.js` upgrades and the coin store (donations buy coin packs and
     are spent: `coin_purchase`); `view.js` draws it and the shop's click layout.
+  - `horror/`: The Dark House, a 3D first-person horror game, an extra outside the
+    study: find the keys by flashlight and leave through the door before the monster
+    catches you. `game.js` the house, rules and monster AI with no DOM (tested; seeded
+    random); `view3d.js` draws it with Three.js (CDN, pinned, loaded only when the game
+    opens; the flashlight is the only light; the monster is built from plain shapes);
+    `index.js` the hub module (keys, pointer-lock mouse look, HUD). Its events are
+    minor and `optional`, so chat answers with fixed lines. Escaping earns the Ghost
+    Friend badge (`BADGES` in `src/ui/profile.js`) and dark matter. Three house sizes by
+    Haunted House level (`HOUSES`). One item from the base is carried (bought once):
+    the sonar is always on; energy and the freeze gun use 1 or Q, then cool down. The
+    monster's footsteps play by distance and side (`sound.playAt`).
+  - `base/`: Just Chatting, the base, an extra outside the study. You start outside in
+    a yard bigger than the screen (the camera follows): the Haunted House and Training
+    Board start broken and must be fixed. The Store button (top left) sells materials for
+    donations, like the coin store.
+    Inside your house, furniture sits on a grid (`ROOM_GRID`): the workbench crafts into
+    the bag (button top right, or B), pieces are placed from the bag, and right-click
+    moves one or packs it away. The wardrobe (craftable) makes and wears clothes. With
+    the badge the ghost flies about the house: pet it (`ghost_pet`, a tiny donation
+    chance) or talk to it for its upgrades. `game.js` scenes, walking and collisions
+    (tested), `menus.js` the menus (pure), `index.js` drawing, the bag and placing.
+  - `progress.js`: what carries between games, in this browser (DOM-free store,
+    tested): wood and rock (shooter drops), dark matter (escapes), and everything the
+    base sells, with prices. Games get it through `perks` (main.js): `shooter()` gives
+    Wave Survival the ghost (it flies to an enemy and hurts it), boosts (multiply a shop
+    upgrade), clothes (looks only) and drops; `horror()` the house level and items.
+    **Study and bot runs get none of it** (a store that remembers nothing, `shooter()`
+    null), so the study's shooter and its seeded random draws are unchanged.
   - `loop.js`: fixed-timestep loop (injectable clock/rAF for tests)
   - `input.js`: keyboard -> actions; ignores keys typed into the chat box
   - `donations.js`: viewer donations: which big moments bring one, the amount (mostly
