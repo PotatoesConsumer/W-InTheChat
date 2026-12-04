@@ -8,15 +8,17 @@
 import { PAUSE_OPTIONS, isPlayable } from "./hub.js";
 
 const FONT = "Inter, 'Segoe UI Variable Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-/** The stream page's colours (src/ui/overlay.css). */
+/** The stream page's colours (src/ui/overlay.css, "Night Arcade"). */
 const UI = Object.freeze({
-  bg: "#0e0e10",
-  panel: "#18181b",
-  raised: "#2f2f35",
-  text: "#efeff1",
-  muted: "#adadb8",
-  faint: "#6f6f78",
-  accent: "#9147ff",
+  bg: "#0b0d17",
+  panel: "#10131f",
+  raised: "#1b2033",
+  text: "#eceef6",
+  muted: "#8d93ad",
+  faint: "#6f7594",
+  accent: "#c6f432",
+  // Text on the accent: the lime is light, so it takes dark text.
+  onAccent: "#0b0d17",
 });
 const CARD = { width: 260, height: 250, gap: 24, x: 60, y: 120 };
 const PAUSE = { x: 260, y: 100, width: 420, height: 360 };
@@ -99,7 +101,7 @@ export function drawOffline(ctx, { world, name, letter, color, last }) {
     size: 15,
     weight: 700,
     align: "center",
-    color: "#fff",
+    color: UI.onAccent,
   });
 }
 
@@ -200,7 +202,7 @@ export function drawPause(ctx, hub, { world }) {
       size: 16,
       weight: 600,
       align: "center",
-      color: UI.text,
+      color: active ? UI.onAccent : UI.text,
     });
   });
   const game = hub.current?.game;
