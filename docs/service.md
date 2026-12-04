@@ -148,6 +148,33 @@ time; qwen3:4b-instruct-2507 245 / 425 ms, used it in nearly every follow-up and
 on the change of subject (one reply repeated its own earlier line). The scripted condition
 has no model and no memory.
 
+**Across streams.** Ending a stream used to wipe it all. Now the game keeps chat's first
+reply to each of the player's messages in the stream's record (the profile, in the browser),
+and on Go live sends the last stream's last 2 to `POST /memory` (`carryOverMemory` in
+`src/ui/profile.js`, checked by `checkCarryOver`: at most 2 exchanges of known personas,
+200 characters a line). They come first in the memory as "Last stream, ...", and this
+pipeline's own memory starts empty, since it belonged to the stream before. Never in the
+study or the bot: their links keep no history.
+
+### Quiet moments
+
+When nothing happens for a while (no event, nothing said, no chat line), the game sends
+the optional major event `quiet` (`src/game/quiet.js`: after a random 20-40 s, never
+while offline or paused, never in the study or the bot). The pipeline answers with viewers
+talking among themselves (`replyWithConversation`): 2-5 lines (`conversationLines`), each
+from a different persona than the one before (`PERSONA_WEIGHTS.quiet`), 1.5-4 s apart
+(`conversationGapMs`). The first asks for small talk with chat, not with the streamer; each
+next one gets the conversation so far, as plain sentences with no viewer names, and answers
+the last line. Who speaks, how many lines and the pauses are drawn from the event's roll,
+so the same events give the same speakers. The scripted condition shows the same speakers
+with fixed lines (`SCRIPTED_LINES.*.quiet`). A quiet moment makes no sound and moves no stats.
+
+The game decides when it's quiet, not the service: the service never routes on timing.
+Trial on 2026-12-04 (3 conversations each): qwen3:4b-instruct-2507 read like viewers
+chatting (questions and answers to each other; once a line repeated the one before);
+qwen2.5:3b drifted and once answered with instructions ("Sure thing, fan. Just make it a
+funny one-liner...").
+
 ### Showing replies
 
 A model reply is sent as **one `chat_message` update, once it's complete and has passed
@@ -218,6 +245,8 @@ In `PIPELINE_DEFAULTS`. The timeouts and `maxTokens` were set from the W08 lapto
 | `minStreamChars` (only with `streamPartials`) | 12 |
 | `historySize` | 0 (off) |
 | `memorySize` (the streamer's messages remembered) | 3 |
+| `conversationLines` (a quiet moment's lines) | 2-5 |
+| `conversationGapMs` | 1500-4000 |
 | `aiPersonas` | fan, hater, backseat, lurker |
 | `coalesceWindowMs` (same as `QA_LIMITS`) | 2000 |
 | `repeatReplyEvery` | 5 |

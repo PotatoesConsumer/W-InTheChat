@@ -147,6 +147,21 @@ export function tallyChat(record, message, you) {
   return { ...record, chat: { lines: chat.lines + 1, byPersona, replies } };
 }
 
+/**
+ * What chat remembers from the last stream, for POST /memory: its last few player
+ * messages and the first reply each got (the chat summary keeps one per message).
+ * @param {object[]} streams - Past streams, newest first (store.streams()).
+ * @param {number} [max] - Exchanges to carry over.
+ */
+export function carryOverMemory(streams, max = 2) {
+  const replies = streams?.[0]?.chat?.replies;
+  if (!Array.isArray(replies)) return [];
+  return replies
+    .filter((r) => r?.you && r.text && r.persona)
+    .slice(-max)
+    .map((r) => ({ said: r.you, replies: [{ persona: r.persona, text: r.text }] }));
+}
+
 /** Totals over the history. */
 export function summarize(streams) {
   return streams.reduce(

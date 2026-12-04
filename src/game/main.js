@@ -68,12 +68,14 @@ import {
   formatDuration,
   formatUptime,
   tallyChat,
+  carryOverMemory,
   tallyStream,
 } from "../ui/profile.js";
 import { showChannel } from "../ui/channel.js";
 import { createBot, createBotInput, BOT_CHAT } from "./shooter/bot.js";
 import { HUD_HEIGHT } from "./shooter/view.js";
 import { seededRandom } from "./random.js";
+import { createQuietTimer } from "./quiet.js";
 import { createProgressStore, memoryProgressStore, ghostStats, HOUSE_LEVELS } from "./progress.js";
 
 /** Logical scene size. The canvas is scaled to fit, keeping 16:9. */
@@ -197,6 +199,11 @@ bus.subscribe("*", (event) => {
   }
 });
 
+// Quiet moments: after 20-40 s with nothing happening, chat talks among itself (the
+// `quiet` event). Never in the study or the bot: their events stay as they were.
+const quiet = createQuietTimer();
+bus.subscribe("*", () => quiet.heard(Date.now()));
+
 // Chat service: every event goes out, chat_message updates come back.
 const latency = createReplyLatency();
 const statusEl = document.getElementById("service-status");
@@ -205,6 +212,7 @@ const service = connectToService({
   url: serviceUrl,
   onMessage(message) {
     if (!live) return; // replies still on their way when the stream ended
+    quiet.heard(Date.now()); // chat just said something
     overlay.push(message);
     if (streamRecord && message.done) {
       const you = playerLines.get(message.eventId);
@@ -244,6 +252,17 @@ const study = createStudyPanel(document.getElementById("study"), {
  * it runs. On every (re)connect, since a restarted service is back on its default.
  * @returns {Promise<boolean>} false if the wanted condition couldn't be set
  */
+/**
+ * Chat remembers the last stream: its first exchanges, saved in this browser, go to the
+ * service once per stream (docs/service.md, "Memory"). Never in the study or the bot.
+ */
+let carriedOver = false;
+async function carryOver() {
+  if (locked || !live || carriedOver) return;
+  const result = await service.setMemory(carryOverMemory(store.streams()));
+  carriedOver = result.ok === true;
+}
+
 async function syncCondition() {
   const running = wantedCondition ? null : await service.getCondition();
   const result =
@@ -254,6 +273,7 @@ async function syncCondition() {
   study.setCondition(condition);
   if (result.ok) {
     study.setError(null);
+    await carryOver(); // a stream already live when the page opened (#live)
     return true;
   }
   const why = result.error ?? result.errors?.[0]?.message ?? "unknown error";
@@ -404,6 +424,9 @@ function update(dt) {
   }
   playShotSound();
   publishGameEvents();
+  if (quiet.due(Date.now(), live && !locked && hub.screen !== "paused")) {
+    bus.publish(createGameEvent("quiet", { scene: currentScene() }));
+  }
   streamer.update(dt);
   effects.update(dt);
 
@@ -804,6 +827,8 @@ function showLive() {
 
 function goLive() {
   live = true;
+  carriedOver = false;
+  quiet.heard(Date.now());
   liveSince = Date.now();
   playerLines.clear();
   streamStats = stats.initial();
@@ -813,6 +838,7 @@ function goLive() {
     streamRecord = store.startStream(Date.now());
   }
   showLive();
+  carryOver();
 }
 
 function endStream() {

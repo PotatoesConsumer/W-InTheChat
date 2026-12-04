@@ -106,7 +106,8 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
   - `coalesce.js`: runs of repeated events, measured with the events' own timestamps.
     Player messages count as repeats only when the text is the same.
   - `pacer.js`: the chat rate limit; delays lines, never drops them
-  - `server.js`: POST /events, GET /stream (SSE), /health, /stats, GET/POST /condition
+  - `server.js`: POST /events, GET /stream (SSE), /health, /stats, POST /memory (what chat
+    remembers from the last stream, sent on Go live), GET/POST /condition
     (the baseline switch: restarts the pipeline in ai or scripted, and takes the study's
     session label). Localhost only.
   - `sessionLog.js`: the study's session log (`--log <dir>`): events in, chat lines out,
@@ -199,6 +200,9 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
     console shows one during a game, for a demo; stats and chat don't change.
     `sound.js`: Web Audio sound effects per event, no audio files; M or the top-bar
     button mutes.
+  - `quiet.js`: after 20-40 s with nothing happening, the game sends the optional major
+    event `quiet` and viewers talk among themselves (`replyWithConversation` in
+    `pipeline.js`, 2-5 lines). Never in the study or the bot.
   - `voice.js` + `speech.js`: the optional voice input. The mic button (consent prompt:
     Chrome's speech recognition may send the audio to Google; the game never records
     it) and an EN/TH language pick. What it hears shows as subtitles over the video only

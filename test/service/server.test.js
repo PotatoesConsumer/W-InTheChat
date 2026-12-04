@@ -255,3 +255,38 @@ test("/condition refuses bad input, a failed prepare and a pipeline that can't s
     await service.close();
   }
 });
+
+test("POST /memory: the last stream's memory reaches the next prompt; bad input is refused", async () => {
+  const prompts = [];
+  const generate = async (prompt) => {
+    prompts.push(prompt);
+    return { text: "yes you said that" };
+  };
+  await withService(
+    async (url) => {
+      const memory = (body) =>
+        fetch(`${url}/memory`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      const lastStream = [
+        { said: "my goal is wave 8", replies: [{ persona: "fan", text: "W goal" }] },
+      ];
+      assert.deepEqual(await (await memory({ lastStream })).json(), { ok: true, remembered: 1 });
+      await post(url, createChatEvent("remember my goal?", { scene: "playing" }));
+      await new Promise((r) => setTimeout(r, 300));
+      assert.ok(prompts.at(-1).includes('- Last stream, the streamer typed "my goal is wave 8"'));
+
+      for (const bad of [
+        { lastStream: "hi" },
+        { lastStream: [{ said: "", replies: [] }] },
+        { lastStream: [{ said: "x", replies: [{ persona: "admin", text: "y" }] }] },
+        { lastStream: Array(3).fill({ said: "x", replies: [] }) },
+      ]) {
+        assert.equal((await memory(bad)).status, 400, JSON.stringify(bad));
+      }
+    },
+    { generate },
+  );
+});

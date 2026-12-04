@@ -9,6 +9,10 @@
  *   GET  /health  {ok: true, clients}
  *   GET  /stats   the pipeline's counts and p50/p95 latency
  *   GET  /condition  {ok: true, condition, conditions}
+ *   POST /memory  {lastStream: [{said, replies: [{persona, text}]}]}: a new stream
+ *                 starts, and chat remembers these from the last one (the player's
+ *                 browser keeps them; never sent in the study). Clears this stream's
+ *                 memory. -> {ok: true, remembered} | 400
  *   POST /condition  {condition: "ai" | "scripted", session?, streamer?}: restarts the
  *                    pipeline in that condition, with fresh stats and latency. The game's
  *                    baseline switch. A new `session` label (a participant id, e.g. "P07")
@@ -22,7 +26,7 @@
 
 import { createServer } from "node:http";
 import { createEventBus } from "../events/bus.js";
-import startPipeline, { CONDITIONS } from "./pipeline.js";
+import startPipeline, { CONDITIONS, checkCarryOver } from "./pipeline.js";
 import { formatSse } from "./sse.js";
 import { SESSION_LABEL } from "./sessionLog.js";
 import { STREAMER_NAME } from "../ai/contextBuilder.js";
@@ -81,6 +85,7 @@ export function createService({
     ...deps,
     condition: cond,
     ...(streamer && { streamerName: streamer }),
+    lastStream: carried,
     onReply: sessionLog
       ? (row) => {
           sessionLog.write({ type: "reply", ...row });
@@ -92,6 +97,7 @@ export function createService({
   let condition = deps.condition ?? "ai";
   let session = null;
   let streamer = "";
+  let carried = []; // the last stream's memory, from POST /memory
   let switching = Promise.resolve();
   const current = () => ({
     ok: true,
@@ -142,6 +148,7 @@ export function createService({
       return json(res, 200, { ...current(), conditions: CONDITIONS });
     }
     if (pathname === "/condition" && req.method === "POST") return postCondition(req, res);
+    if (pathname === "/memory" && req.method === "POST") return postMemory(req, res);
     return json(res, 404, { ok: false, error: `no route for ${req.method} ${pathname}` });
   }
 
@@ -150,6 +157,18 @@ export function createService({
     if (body === undefined) return;
     const result = bus.publish(body);
     return result.ok ? json(res, 202, { ok: true }) : json(res, 400, result);
+  }
+
+  async function postMemory(req, res) {
+    const body = await readJson(req, res);
+    if (body === undefined) return;
+    const result = checkCarryOver(body?.lastStream);
+    if (!result.ok) {
+      return json(res, 400, { ok: false, errors: [{ path: "lastStream", message: result.error }] });
+    }
+    carried = result.value; // pipelineDeps reads it, so a condition switch keeps it
+    handle?.setLastStream?.(carried);
+    return json(res, 200, { ok: true, remembered: carried.length });
   }
 
   async function postCondition(req, res) {

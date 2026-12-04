@@ -37,7 +37,7 @@ import { PERSONA_PROMPTS } from "../ai/personas/index.js";
 import { checkReply, canShowPartial } from "./replyCheck.js";
 import { VIEWERS, FALLBACK_LINES, lineFor, scriptedLineFor, pick } from "./templates.js";
 import { createLatencyLog } from "./latency.js";
-import { selectPersona } from "./selector.js";
+import { selectPersona, PERSONA_WEIGHTS } from "./selector.js";
 import { createCoalescer, coalesceKey } from "./coalesce.js";
 import { createPacer } from "./pacer.js";
 import { chatCall, chatCallLines, CHAT_CALL_LINES } from "./chatCalls.js";
@@ -109,9 +109,51 @@ export const PIPELINE_DEFAULTS = Object.freeze({
    * QA_LIMITS.maxMessagesPerSecond (5) so clock differences can't push it over.
    */
   maxMessagesPerSecond: 4,
+  /**
+   * A `quiet` event (nothing has happened for a while; the game sends it) starts viewers
+   * talking among themselves: this many lines, from [min, max], each answering the last.
+   */
+  conversationLines: Object.freeze([2, 5]),
+  /** Wait before each next line of a quiet conversation, ms, from [min, max]: chat pace. */
+  conversationGapMs: Object.freeze([1_500, 4_000]),
 });
 
 export const CONDITIONS = Object.freeze(["ai", "scripted"]);
+
+/** What the game may carry over from the last stream (POST /memory): its first exchanges. */
+export const CARRY_OVER = Object.freeze({ maxExchanges: 2, maxReplies: 2, maxLength: 200 });
+
+/**
+ * Checks what the game sent from the last stream: `[{said, replies: [{persona, text}]}]`,
+ * the streamer's messages and chat's first answers, saved in the player's browser.
+ * @returns {{ok: true, value: object[]} | {ok: false, error: string}}
+ */
+export function checkCarryOver(input) {
+  const { maxExchanges, maxReplies, maxLength } = CARRY_OVER;
+  const text = (v) => typeof v === "string" && v.trim().length > 0 && v.length <= maxLength;
+  if (!Array.isArray(input) || input.length > maxExchanges) {
+    return { ok: false, error: `must be an array of at most ${maxExchanges} exchanges` };
+  }
+  for (const e of input) {
+    if (!text(e?.said) || !Array.isArray(e.replies) || e.replies.length > maxReplies) {
+      return {
+        ok: false,
+        error: `each exchange needs said (1-${maxLength} chars) and up to ${maxReplies} replies`,
+      };
+    }
+    if (!e.replies.every((r) => Object.hasOwn(PERSONA_PROMPTS, r?.persona) && text(r.text))) {
+      return { ok: false, error: "each reply needs a known persona and text" };
+    }
+  }
+  return {
+    ok: true,
+    value: input.map((e) => ({
+      said: e.said,
+      lastStream: true,
+      replies: e.replies.map((r) => ({ persona: r.persona, text: r.text })),
+    })),
+  };
+}
 
 /**
  * @param {ReturnType<import("../events/bus.js").createEventBus>} bus
@@ -124,6 +166,8 @@ export const CONDITIONS = Object.freeze(["ai", "scripted"]);
  * @param {string} [deps.streamerName]
  * @param {() => number} [deps.now] - Clock for message ts and latency.
  * @param {(row: object) => void} [deps.onReply] - Called once per finished reply (logging).
+ * @param {object[]} [deps.lastStream] - From checkCarryOver: what the last stream's chat
+ *   remembers. The handle's setLastStream() replaces it when a new stream starts.
  *   Any PIPELINE_DEFAULTS key may also be overridden through deps.
  */
 export default function startPipeline(bus, emit, deps = {}) {
@@ -135,6 +179,7 @@ export default function startPipeline(bus, emit, deps = {}) {
     now = Date.now,
     onReply,
   } = deps;
+  let lastStream = deps.lastStream ?? [];
   if (!CONDITIONS.includes(condition)) {
     throw new TypeError(`condition must be one of ${CONDITIONS.join(", ")}`);
   }
@@ -156,6 +201,7 @@ export default function startPipeline(bus, emit, deps = {}) {
   const failures = {};
   const history = [];
   const memory = []; // the streamer's messages and the replies to them, oldest first
+  const waits = new Map(); // pending pauses between conversation lines -> their timers
   const queue = []; // model replies waiting their turn, oldest first
   const active = new Map(); // message id -> { controller, task }
   const started = new Set(); // ids of streamed messages that have had an update
@@ -170,7 +216,12 @@ export default function startPipeline(bus, emit, deps = {}) {
 
   /** What a new streamer message's prompt remembers: a copy, so later replies don't leak in. */
   function memorySnapshot() {
-    return memory.map(({ said, spoken, replies }) => ({ said, spoken, replies: [...replies] }));
+    const now = memory.map(({ said, spoken, replies }) => ({
+      said,
+      spoken,
+      replies: [...replies],
+    }));
+    return [...lastStream, ...now];
   }
 
   function remember(viewer, text) {
@@ -196,7 +247,10 @@ export default function startPipeline(bus, emit, deps = {}) {
     });
   }
 
-  function finished(ctx, { source, persona, text, viewer, firstAt, doneAt, failure, rejected }) {
+  function finished(
+    ctx,
+    { source, persona, text, viewer, firstAt, doneAt, failure, rejected, after },
+  ) {
     counts[source]++;
     if (failure) failures[failure] = (failures[failure] ?? 0) + 1;
     remember(viewer, text);
@@ -211,13 +265,77 @@ export default function startPipeline(bus, emit, deps = {}) {
     };
     latency.record(row);
     onReply?.({ ...row, persona, text, failure: failure ?? null, ...(rejected && { rejected }) });
+    after?.(text);
   }
 
   /** One-update reply from a fixed line (template, scripted). */
-  function replyWithLine(ctx, { persona, viewer, source, text }) {
+  function replyWithLine(ctx, { persona, viewer, source, text, after }) {
     send({ eventId: ctx.eventId, persona, viewer, source, text, done: true }, (sent) =>
-      finished(ctx, { source, persona, text, viewer, firstAt: sent.ts, doneAt: sent.ts }),
+      finished(ctx, { source, persona, text, viewer, firstAt: sent.ts, doneAt: sent.ts, after }),
     );
+  }
+
+  /** Runs `fn` after `ms`, unless the pipeline stops first; idle() waits for it. */
+  function later(ms, fn) {
+    let timer;
+    const wait = new Promise((resolve) => {
+      timer = setTimeout(() => {
+        waits.delete(wait);
+        resolve();
+        if (!stopped) fn();
+      }, ms);
+    });
+    waits.set(wait, timer);
+  }
+
+  /**
+   * A quiet moment: viewers talk among themselves, each line answering the one before,
+   * with a pause between lines. Who speaks, how many lines and the pauses are drawn now,
+   * from `roll`, so they never depend on the replies or on timing.
+   */
+  function replyWithConversation(ctx, { persona, viewer, roll }) {
+    const random = seededRandom((Math.floor(roll * 2 ** 32) ^ 0x85ebca6b) >>> 0);
+    const [minLines, maxLines] = limits.conversationLines;
+    const count = minLines + Math.floor(random() * (maxLines - minLines + 1));
+    const speakers = [{ persona, viewer }];
+    while (speakers.length < count) {
+      const previous = speakers.at(-1).persona;
+      const others = limits.aiPersonas.filter(
+        (p) => p !== previous && (PERSONA_WEIGHTS.quiet[p] ?? 0) > 0,
+      );
+      if (others.length === 0) break;
+      const next = selectPersona(ctx, random(), others);
+      const known = speakers.find((s) => s.persona === next);
+      speakers.push({ persona: next, viewer: known?.viewer ?? pick(VIEWERS[next], random) });
+    }
+    const [minGap, maxGap] = limits.conversationGapMs;
+    const gaps = speakers.map(() => minGap + random() * (maxGap - minGap));
+    const fallbacks = speakers.map(() => pick(FALLBACK_LINES, random));
+    const said = [];
+
+    const step = (i) => {
+      if (stopped || i >= speakers.length) return;
+      const { persona: who, viewer: name } = speakers[i];
+      const after = (text) => {
+        said.push({ persona: who, text });
+        if (i + 1 < speakers.length) later(gaps[i], () => step(i + 1));
+      };
+      if (condition === "scripted") {
+        const text = fixedLine(`scripted:${who}:quiet`, (prev) =>
+          scriptedLineFor(ctx, who, random, prev),
+        );
+        replyWithLine(ctx, { persona: who, viewer: name, source: "scripted", text, after });
+      } else {
+        replyWithModel(ctx, {
+          persona: who,
+          viewer: name,
+          fallbackText: fallbacks[i],
+          conversation: [...said],
+          after,
+        });
+      }
+    };
+    step(0);
   }
 
   /**
@@ -249,18 +367,20 @@ export default function startPipeline(bus, emit, deps = {}) {
    * Queues a model reply. The prompt is built now, from the chat as it is when the event
    * arrives, and the deadline starts now too.
    */
-  function replyWithModel(ctx, { persona, viewer, fallbackText }) {
+  function replyWithModel(ctx, { persona, viewer, fallbackText, conversation, after }) {
     const { system, prompt } = buildPrompt(ctx, {
       persona,
       streamerName,
       history: [...history],
       memory: ctx.kind === "chat" ? memorySnapshot() : [],
+      ...(conversation && { conversation }),
     });
     queue.push({
       ctx,
       persona,
       viewer,
       fallbackText,
+      after,
       system,
       prompt,
       deadline: now() + limits.replyTimeoutMs,
@@ -275,7 +395,7 @@ export default function startPipeline(bus, emit, deps = {}) {
       const remaining = job.deadline - now();
       if (remaining < limits.minGenerationMs) {
         // Waited too long for a turn: answer now, without the model.
-        const { ctx, persona, viewer, fallbackText } = job;
+        const { ctx, persona, viewer, fallbackText, after } = job;
         send(
           {
             eventId: ctx.eventId,
@@ -294,6 +414,7 @@ export default function startPipeline(bus, emit, deps = {}) {
               firstAt: sent.ts,
               doneAt: sent.ts,
               failure: "queue_timeout",
+              after,
             }),
         );
         continue;
@@ -303,7 +424,7 @@ export default function startPipeline(bus, emit, deps = {}) {
   }
 
   /** Model reply (streamed if streamPartials); falls back to `fallbackText` if nothing usable was shown. */
-  function runModelReply({ ctx, persona, viewer, fallbackText, system, prompt }, remaining) {
+  function runModelReply({ ctx, persona, viewer, fallbackText, system, prompt, after }, remaining) {
     const { parse } = PERSONA_PROMPTS[persona];
     const id = globalThis.crypto.randomUUID();
     const controller = new AbortController();
@@ -385,6 +506,7 @@ export default function startPipeline(bus, emit, deps = {}) {
           doneAt: sent.ts,
           failure,
           rejected,
+          after,
         }),
       );
     })().finally(() => {
@@ -424,6 +546,8 @@ export default function startPipeline(bus, emit, deps = {}) {
       coalesced++;
     } else if (token) {
       replyWithChatCall(ctx, { persona, viewer, token, roll });
+    } else if (ctx.kind === "game" && ctx.name === "quiet") {
+      replyWithConversation(ctx, { persona, viewer, roll });
     } else if (ctx.importance === IMPORTANCE.MINOR) {
       const text = fixedLine(`template:${lineKey}`, (prev) => lineFor(ctx, () => roll, prev));
       replyWithLine(ctx, { persona, viewer, source: "template", text });
@@ -451,10 +575,20 @@ export default function startPipeline(bus, emit, deps = {}) {
   });
 
   return {
+    /**
+     * A new stream starts: chat remembers the last one (from checkCarryOver) and forgets
+     * this pipeline's own memory, which belonged to the stream before.
+     */
+    setLastStream(carried) {
+      lastStream = carried;
+      memory.length = 0;
+    },
     stop() {
       stopped = true;
       off();
       queue.length = 0;
+      for (const timer of waits.values()) clearTimeout(timer);
+      waits.clear();
       pacer.stop();
       for (const { controller } of active.values()) {
         controller.abort(new DOMException("pipeline stopped", "AbortError"));
@@ -462,10 +596,13 @@ export default function startPipeline(bus, emit, deps = {}) {
     },
     /** Resolves once no model reply is queued or in flight and every line has gone out. */
     async idle() {
-      while (active.size > 0 || queue.length > 0) {
-        await Promise.allSettled([...active.values()].map((a) => a.task));
+      // A line's `after` runs once the pacer sends it, and may start a pause, so settle
+      // until nothing is generating, queued, paused or waiting to go out.
+      for (;;) {
+        await Promise.allSettled([...[...active.values()].map((a) => a.task), ...waits.keys()]);
+        await pacer.idle();
+        if (active.size === 0 && queue.length === 0 && waits.size === 0) break;
       }
-      await pacer.idle();
     },
     /** Counts by final source, coalesced events, failure reasons, and p50/p95 latency. */
     stats() {
