@@ -551,3 +551,37 @@ test("two buys in a row get two different template lines", async () => {
   assert.ok(a && b);
   assert.notEqual(a, b);
 });
+
+test("a streamer message remembers earlier ones and what chat answered", async () => {
+  const { bus, handle, calls } = setup(["buy damage first", "WOOO", "damage, like I said"]);
+  bus.publish(createChatEvent("what upgrade should I buy first?", { id: "c1", ts: Date.now() }));
+  await handle.idle();
+  bus.publish(game("win"));
+  await handle.idle();
+  bus.publish(createChatEvent("which one did you say?", { id: "c2", ts: Date.now() }));
+  await handle.idle();
+
+  assert.equal(PIPELINE_DEFAULTS.memorySize, 3);
+  assert.ok(!calls[0].prompt.includes("Earlier"), "a message never remembers itself");
+  assert.ok(!calls[1].prompt.includes("Earlier"), "game events get no memory");
+  assert.ok(calls[2].prompt.includes('typed "what upgrade should I buy first?", and '));
+  assert.ok(calls[2].prompt.includes('answered "buy damage first".'));
+  assert.ok(!calls[2].prompt.includes("WOOO"), "replies to game events aren't remembered");
+  assert.ok(!/\w+: buy damage/.test(calls[2].prompt), "no viewer: text lines");
+});
+
+test("memory can be turned off, and chat calls aren't remembered", async () => {
+  const off = setup(["one reply here", "two reply here"], { memorySize: 0 });
+  off.bus.publish(createChatEvent("first message", { id: "c1", ts: Date.now() }));
+  await off.handle.idle();
+  off.bus.publish(createChatEvent("second message", { id: "c2", ts: Date.now() }));
+  await off.handle.idle();
+  assert.ok(!off.calls[1].prompt.includes("Earlier"));
+
+  const on = setup(["a reply here"]);
+  on.bus.publish(createChatEvent("W in the chat", { id: "c1", ts: Date.now() }));
+  await on.handle.idle();
+  on.bus.publish(createChatEvent("ok what now", { id: "c2", ts: Date.now() + 5_000 }));
+  await on.handle.idle();
+  assert.ok(!on.calls.at(-1).prompt.includes("W in the chat"));
+});

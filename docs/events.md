@@ -161,7 +161,8 @@ toContext(createChatEvent("is this boss hard?"))
   persona's system prompt and the user prompt.
 
 The context builder may add things that aren't part of the event, such as the persona,
-streamer name or recent chat history. Those are its own inputs, not part of this payload.
+streamer name, recent chat history or a memory of what the streamer said earlier
+(`docs/service.md`, "Memory"). Those are its own inputs, not part of this payload.
 
 ## Event bus
 
