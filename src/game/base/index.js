@@ -63,7 +63,7 @@ const COLORS = Object.freeze({
   muted: "#c9c0a8",
   panel: "rgba(24, 20, 30, 0.96)",
   row: "#2f2838",
-  rowActive: "#9147ff",
+  rowActive: "#3a4a12",
   ok: "#7ee08a",
   no: "#ff8a8a",
 });
