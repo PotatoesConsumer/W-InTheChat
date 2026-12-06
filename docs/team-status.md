@@ -3,7 +3,12 @@
 Last updated 2026-12-06, for `fix/hater-prompt` (the Hater's prompt quotes no stock
 roasts and says chat knows no numbers the event doesn't give; tried on qwen2.5:3b and
 Qwen3 4B Instruct, `docs/personas.md`. **Prompts changed**: rerun `npm run eval:runs`
-before the study). Before that, 2026-11-12, for `feature/subtitles-setting` (voice subtitles are off by
+before the study). Before that: #48 (the site's own look, "Night
+Arcade": deep navy, a lime accent, Space Grotesk headings, replacing the Twitch purple;
+picked from three directions on the design canvas
+https://claude.ai/artifact/UFCi4aNVGcMf5ec8zBiiYA; layout and the study are unchanged),
+#47 (Shapphanyu's The Dark House and Just Chatting, extras outside the
+study; the study links still list them on the hub), `feature/subtitles-setting` (voice subtitles are off by
 default, with an on/off switch in the profile's stream settings; #45 had removed them).
 Before that: #44 (the donation alert is see-through), `feature/eval-set-shooter` (#36, Prin: the evaluation set
 rewritten for the wave shooter, `QA_LIMITS` from the laptop pilot; still a draft, freeze
