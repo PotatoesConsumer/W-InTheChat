@@ -587,8 +587,12 @@ test("a streamer message remembers earlier ones and what chat answered", async (
   assert.equal(PIPELINE_DEFAULTS.memorySize, 3);
   assert.ok(!calls[0].prompt.includes("Earlier"), "a message never remembers itself");
   assert.ok(!calls[1].prompt.includes("Earlier"), "game events get no memory");
-  assert.ok(calls[2].prompt.includes('typed "what upgrade should I buy first?", and '));
-  assert.ok(calls[2].prompt.includes('answered "buy damage first".'));
+  assert.ok(calls[2].prompt.includes('typed "what upgrade should I buy first?"'));
+  // Another persona sees the answer; the one that gave it doesn't (it copied itself).
+  assert.equal(
+    calls[2].prompt.includes('answered "buy damage first".'),
+    calls[0].system !== calls[2].system,
+  );
   assert.ok(!calls[2].prompt.includes("WOOO"), "replies to game events aren't remembered");
   assert.ok(!/\w+: buy damage/.test(calls[2].prompt), "no viewer: text lines");
 });

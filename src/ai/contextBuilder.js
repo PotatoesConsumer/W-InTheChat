@@ -156,9 +156,13 @@ function chatterLines(conversation, { name, persona }) {
   return lines;
 }
 
+/** Emoji, left out of the memory: a model copied one into every later reply. */
+const EMOJI = /\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}]|\uFE0F|\u200D/gu;
+
 /**
- * One sentence per earlier exchange: what the streamer said and who answered what. This
- * persona's own answers are "you", so it can stay consistent with itself.
+ * One sentence per earlier exchange: what the streamer said and what the other personas
+ * answered, without emoji. The persona's own answers are left out: shown them, Qwen3's
+ * Backseat repeated its last one to every later message (docs/service.md, "Memory").
  */
 function memoryLines(memory, { name, persona }) {
   const max = CONTEXT_LIMITS.maxMemoryLineLength;
@@ -173,9 +177,9 @@ function memoryLines(memory, { name, persona }) {
       const verb = m.spoken === true ? "said" : "typed";
       const replies = (Array.isArray(m.replies) ? m.replies : [])
         .slice(0, CONTEXT_LIMITS.maxMemoryReplies)
-        .map((r) => [r?.persona, oneLine(r?.text, max)])
-        .filter(([who, text]) => text && (who === persona || Object.hasOwn(MEMORY_LABELS, who)))
-        .map(([who, text]) => `${who === persona ? "you" : MEMORY_LABELS[who]} answered "${text}"`);
+        .map((r) => [r?.persona, oneLine(String(r?.text ?? "").replace(EMOJI, ""), max)])
+        .filter(([who, text]) => text && who !== persona && Object.hasOwn(MEMORY_LABELS, who))
+        .map(([who, text]) => `${MEMORY_LABELS[who]} answered "${text}"`);
       const when = m.lastStream === true ? "Last stream, " : "";
       return `- ${when}${name} ${verb} "${said}"${replies.length ? `, and ${replies.join(" and ")}` : ""}.`;
     })
