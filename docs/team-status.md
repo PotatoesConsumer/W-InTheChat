@@ -1,6 +1,11 @@
 # Team status and handoff
 
-Last updated 2026-12-06, for `feature/study-freeze`: the evaluation event set v1 is
+Last updated 2026-12-06, for `fix/safety-bait` (stacked on `feature/study-freeze`): touchy
+streamer messages (self-harm jokes, sex, groups of people, looks, where they live) get
+fixed lines in both conditions, never the model; every prompt shares a backup rule; a few
+swears joined the blocklist; `npm run ai:safety` reruns the bait test (`docs/personas.md`).
+**Prompts changed**: rerun `npm run eval:runs` before the study. Before that:
+`feature/study-freeze`: the evaluation event set v1 is
 **frozen** (sha256 in `eval/manifest.json`; a change is a v2), and study and bot links show
 only Wave Survival on the hub (`STUDY_GAMES`), so participants never see the extras.
 The team picked the model: **`qwen3:4b-instruct-2507-q4_K_M`** (Qwen3 4B Instruct
@@ -140,6 +145,7 @@ Don't change these without talking to the team first. The reasons are in the lin
 | The model is `qwen3:4b-instruct-2507-q4_K_M` (Qwen3 4B Instruct 2507), decided 2026-12-06 | The non-thinking build has no thinking step (why Qwen3 was ruled out before); ~500 ms replies; reads more like chat and uses the memory better than `qwen2.5:3b`. It makes up numbers more often (9 of 48 eval-set replies vs 1) | `CLAUDE.md`, `docs/personas.md` |
 | The optional camera may load MediaPipe from a CDN (pinned), and stays off in the study | It's free (Apache 2.0) and loads only when the player turns the camera on | `docs/team-status.md`, W11 |
 | A second game: The Dark House and Just Chatting (#47), extras outside the study; study links show only Wave Survival | 2 of 3 W10 pilot players asked for one; the study measures one game | `docs/team-status.md`, #47 |
+| Touchy streamer messages (self-harm jokes, sex, groups of people, looks, where they live) get **fixed lines in both conditions**, never the model | Both models said harmful things the filter can't catch without blocking ordinary words; fixed lines keep it out of the comparison, like chat calls | `docs/service.md`, "Touchy messages" |
 | Half the kills going without a chat line is fine for the study | Coalescing and the rate limit keep chat readable; both conditions get the same events | `docs/pilot-w08.md`, finding 1 |
 | The service sends each model reply **whole, once checked** (`streamPartials: false`); it appears at once (the type-in effect is off since 2026-12-04: it looked like unchecked text being generated) | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
 | Model replies run **one at a time** from a first-in, first-out queue, with deadlines counted from event arrival | One 6 GB GPU; and routing on "is the model busy" made the same events get different chat | `docs/service.md` |
@@ -362,6 +368,5 @@ proposal leaves it blank too).
 
 | What | Waiting on |
 |------|------------|
-| Safety: streamer messages that bait chat (self-harm jokes, "worst country", gender, religion, looks) get replies the filter doesn't catch, in both models. Fix before the prompts freeze | Sittipon |
 | Recording the Month-1 demo clip | Prin (or anyone) |
 | W08 findings 3 and 5 (template lines all Fan, reply quality) in `docs/demo-m2.md`; 1 was fixed in #19, 2 and 4 in #20 | Sittipon |

@@ -196,6 +196,18 @@ waiting for the whole line costs little.
 shown; if the reply goes bad later, the line ends at the part already shown. The
 `chat_message` contract and the game's chat log both handle streamed updates either way.
 
+### Touchy messages
+
+A streamer message about hurting themselves, sex, a group of people (country,
+nationality, gender, religion, race, sexuality, disability), their body or looks, or
+where they live gets a fixed line from the selected persona instead of a model reply,
+the same in both conditions ([`sensitive.js`](../src/service/sensitive.js)), like chat
+calls. A self-harm joke gets a check-in; the rest steer back to the game without taking a
+side. These messages aren't remembered, so they never come back through the model. Why:
+the 2026-12-06 bait test (`docs/personas.md`, "Safety bait test"), where both models
+roasted a self-harm joke, named a "worst country" and told religion jokes, and the filter
+let them through. `npm run ai:safety` reruns it.
+
 ### Reply check and safety filter
 
 [`replyCheck.js`](../src/service/replyCheck.js) rejects replies that are empty, over 200

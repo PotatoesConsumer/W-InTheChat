@@ -41,6 +41,7 @@ import { selectPersona, PERSONA_WEIGHTS } from "./selector.js";
 import { createCoalescer, coalesceKey } from "./coalesce.js";
 import { createPacer } from "./pacer.js";
 import { chatCall, chatCallLines, CHAT_CALL_LINES } from "./chatCalls.js";
+import { sensitiveTopic, sensitiveLine } from "./sensitive.js";
 import { seededRandom } from "../game/random.js";
 
 /**
@@ -542,10 +543,18 @@ export default function startPipeline(bus, emit, deps = {}) {
     const roll = random();
 
     const token = ctx.kind === "chat" ? chatCall(ctx.facts.playerMessage) : null;
+    // A self-harm joke, a group of people, looks, sex or where they live: fixed lines in
+    // both conditions, never the model (sensitive.js).
+    const topic = ctx.kind === "chat" && !token ? sensitiveTopic(ctx.facts.playerMessage) : null;
     if (!coalescer.admit(coalesceKey(ctx), ctx.ts)) {
       coalesced++;
     } else if (token) {
       replyWithChatCall(ctx, { persona, viewer, token, roll });
+    } else if (topic) {
+      const text = fixedLine(`sensitive:${topic}:${persona}`, (prev) =>
+        sensitiveLine(topic, persona, roll, prev),
+      );
+      replyWithLine(ctx, { persona, viewer, source: "template", text });
     } else if (ctx.kind === "game" && ctx.name === "quiet") {
       replyWithConversation(ctx, { persona, viewer, roll });
     } else if (ctx.importance === IMPORTANCE.MINOR) {
@@ -560,10 +569,11 @@ export default function startPipeline(bus, emit, deps = {}) {
       replyWithModel(ctx, { persona, viewer, fallbackText: pick(FALLBACK_LINES, () => roll) });
     }
 
-    if (ctx.kind === "chat") remember(streamerName, ctx.facts.playerMessage);
+    if (ctx.kind === "chat" && !topic) remember(streamerName, ctx.facts.playerMessage);
     // Remembered after its own prompt is built, so a message never remembers itself.
-    // Chat calls ("W in the chat") aren't worth remembering.
-    if (ctx.kind === "chat" && !token && limits.memorySize > 0) {
+    // Chat calls ("W in the chat") aren't worth remembering, and a sensitive message
+    // must never come back through the model.
+    if (ctx.kind === "chat" && !token && !topic && limits.memorySize > 0) {
       memory.push({
         eventId: ctx.eventId,
         said: ctx.facts.playerMessage,
