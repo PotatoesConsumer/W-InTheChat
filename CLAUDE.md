@@ -32,7 +32,8 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
 - `npm run ai:personas`: the persona prompt trial: every persona on fixed events with the
   real model, replies flagged for known weaknesses, counts and p50/p95. Guide:
   `docs/personas.md`. `npm run ai:voice`: every persona on things the streamer says out
-  loud (jokes, questions), each reply through the reply check.
+  loud (jokes, questions), each reply through the reply check; `-- --memory` tries
+  follow-ups that need chat's memory.
 - `npm run service`: the chat service on `http://127.0.0.1:8787` with the real model
   (`--condition scripted` for the baseline). `npm run e2e`: end-to-end latency over HTTP + SSE.
   Guide: `docs/service.md`.
@@ -74,8 +75,10 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
 ## Layout
 
 - `src/ai/ollamaClient.js`: Ollama REST wrapper (health, retry/backoff, timeout, model select, keep-alive)
-- `src/ai/contextBuilder.js`: `buildPrompt(ctx, {persona, streamerName, history})`, the
-  context payload -> `{system, prompt}` for one persona reply. Uses only `ctx.facts`.
+- `src/ai/contextBuilder.js`: `buildPrompt(ctx, {persona, streamerName, history, memory})`,
+  the context payload -> `{system, prompt}` for one persona reply. Uses only `ctx.facts`,
+  plus, for the streamer's messages, a memory of their earlier ones and chat's answers
+  (plain sentences; `memorySize` in `pipeline.js`).
 - `src/ai/personas/`: one file per persona (system prompt), registered in `index.js` with
   the shared parser from `parse.js` (the Backseat's also cuts at 15 words). `game.js`
   is the wave shooter in words, shared by every prompt; keep it in step with the game's

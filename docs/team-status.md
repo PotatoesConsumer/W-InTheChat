@@ -1,8 +1,12 @@
 # Team status and handoff
 
-Last updated 2026-12-04, for `fix/chat-pops-in` (model replies pop into chat whole instead of
+Last updated 2026-12-04, for `feature/chat-memory` (chat remembers the streamer's last 3
+messages and what it answered; trial with `npm run ai:voice -- --memory`. **Changes the
+ai condition's prompts: rerun `npm run eval:runs` before the study.** The team should look
+at it before the prompts freeze). Before that: #49 (model replies pop into chat whole instead of
 being typed in letter by letter, which looked like the model generating unchecked text; the
-report's deviations table says so). Before that: #48 (the site's own look, "Night
+report's deviations table says so),
+#48 (the site's own look, "Night
 Arcade": deep navy, a lime accent, Space Grotesk headings, replacing the Twitch purple;
 picked from three directions on the design canvas
 https://claude.ai/artifact/UFCi4aNVGcMf5ec8zBiiYA; layout and the study are unchanged),
@@ -126,7 +130,7 @@ Don't change these without talking to the team first. The reasons are in the lin
 | The service sends each model reply **whole, once checked** (`streamPartials: false`); it appears at once (the type-in effect is off since 2026-12-04: it looked like unchecked text being generated) | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
 | Model replies run **one at a time** from a first-in, first-out queue, with deadlines counted from event arrival | One 6 GB GPU; and routing on "is the model busy" made the same events get different chat | `docs/service.md` |
 | No routing decision may depend on timing | The same seed and events must give the same chat (`same-choices`) | `docs/pipeline-contract.md` |
-| Chat history is not sent to the model (`historySize: 0`) | The model copied the history's format and invented follow-ups | `docs/service.md` |
+| Chat history is not sent to the model (`historySize: 0`); a reply to the streamer gets a short memory of their last 3 messages and the replies, as plain sentences (`memorySize: 3`, 2026-12-04) | The model copied the history's `viewer: text` format and invented follow-ups. Without any memory chat forgot what it had just said; sentences with no viewer names gave nothing to copy in the trial | `docs/service.md`, "Memory" |
 | Idle GPU: accept ~500 ms p50 / ~720 ms p95 in the game (W10) | Well inside the 3 s timeout; keeping the GPU warm would queue with real replies, and a required driver setting is one more thing to get wrong on a study laptop. The NVIDIA "prefer maximum performance" setting stays an optional step in the setup docs | `docs/benchmark-w09.md` |
 | Template lines for minor events stay the Fan's (#18 finding 3) | They're the same in both conditions, so they don't change the comparison, and the rating sheet leaves them out | `docs/evaluation.md` |
 | Chat calls ("W in the chat") get 3 fixed lines in both conditions, not a model reply | Real chat spams the token, which one persona reply can't do; fixed lines keep the comparison fair and never wait on the model | `docs/service.md` |

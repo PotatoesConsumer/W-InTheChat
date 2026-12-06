@@ -122,7 +122,31 @@ chat.send(createGameEvent("win", { score: 12 })); // never rejects
 - **Whole replies, checked first.** See [Showing replies](#showing-replies).
 - **Only `ctx.facts` reach the model** (via the context builder). Chat history is
   supported but off (`historySize: 0`): in the first runs qwen2.5:3b copied the history's
-  `viewer: text` format and invented follow-ups from it.
+  `viewer: text` format and invented follow-ups from it. What the streamer said earlier
+  does reach the model, as a [memory](#memory).
+
+### Memory
+
+Since 2026-12-04 a reply to something the streamer says (typed or spoken) remembers the
+streamer's last 3 messages and the first 2 replies each got (`memorySize: 3`;
+`memoryLines` in `src/ai/contextBuilder.js`). Without it, chat forgot a question the
+moment it was answered ("which one did you say?" got a blank). It's written as plain
+sentences, never as chat lines, with no viewer names, so there's no `viewer: text` format to
+copy, and the persona's own earlier answers are "you":
+
+```
+Earlier in this stream (use it only if the new message refers back to it; never repeat it):
+- the streamer typed "what should I buy first?", and you answered "medkit first".
+```
+
+Game events get no memory (their prompt is the event alone), replies to game events and chat
+calls aren't remembered, and a message is remembered only after its own prompt is built.
+Trial: `npm run ai:voice -- --memory` (follow-ups that need the memory, and a change of
+subject that shouldn't use it). On 2026-12-04, 16 replies each, no reply was rejected and
+none copied the memory's format: qwen2.5:3b 217 / 335 ms p50 / p95, used it about half the
+time; qwen3:4b-instruct-2507 245 / 425 ms, used it in nearly every follow-up and left it out
+on the change of subject (one reply repeated its own earlier line). The scripted condition
+has no model and no memory.
 
 ### Showing replies
 
@@ -195,6 +219,7 @@ In `PIPELINE_DEFAULTS`. The timeouts and `maxTokens` were set from the W08 lapto
 | `streamPartials` | false |
 | `minStreamChars` (only with `streamPartials`) | 12 |
 | `historySize` | 0 (off) |
+| `memorySize` (the streamer's messages remembered) | 3 |
 | `aiPersonas` | fan, hater, backseat, lurker |
 | `coalesceWindowMs` (same as `QA_LIMITS`) | 2000 |
 | `repeatReplyEvery` | 5 |

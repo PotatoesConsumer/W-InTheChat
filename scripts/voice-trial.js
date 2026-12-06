@@ -8,6 +8,8 @@
  *
  *   npm run ai:voice                  in a run (scene "playing")
  *   npm run ai:voice -- --scene menu  in the game menu: nothing should react to plays
+ *   npm run ai:voice -- --memory      follow-ups that need chat's memory (pipeline.js
+ *                                     memorySize), and one that shouldn't use it
  */
 
 import { parseArgs } from "node:util";
@@ -31,7 +33,44 @@ const SPOKEN_LINES = Object.freeze([
   "okay chat which game should I play",
 ]);
 
-const { values } = parseArgs({ options: { scene: { type: "string", default: "playing" } } });
+/**
+ * Memory trial: the streamer says `first`, the persona the pipeline would pick answers,
+ * then every persona answers `then` with that exchange as its memory. `uses` says
+ * whether the follow-up should draw on it (the last one changes the subject).
+ */
+const FOLLOW_UPS = Object.freeze([
+  {
+    first: "what should I buy first?",
+    answeredBy: "backseat",
+    then: "wait which one did you say again?",
+    uses: true,
+  },
+  {
+    first: "I'm going for wave 10 today, hold me to it",
+    answeredBy: "fan",
+    then: "what was my goal for today chat?",
+    uses: true,
+  },
+  {
+    first: "tell me a joke chat",
+    answeredBy: "hater",
+    then: "that was terrible, give me another one",
+    uses: true,
+  },
+  {
+    first: "the brutes are so slow lol",
+    answeredBy: "fan",
+    then: "hi chat how is everyone doing",
+    uses: false,
+  },
+]);
+
+const { values } = parseArgs({
+  options: {
+    scene: { type: "string", default: "playing" },
+    memory: { type: "boolean", default: false },
+  },
+});
 if (!SCENES.includes(values.scene)) {
   console.error(`--scene must be one of ${SCENES.join(", ")}`);
   process.exit(1);
@@ -44,6 +83,57 @@ if (!health.ok || !health.hasDefaultModel) {
   process.exit(1);
 }
 await client.generate("hi", { maxTokens: 1 }); // warm the model
+
+/** Weak spots of a memory reply: copied the memory's wording or format, or repeated it. */
+function memoryFlags(reply, memory) {
+  const flags = [];
+  if (/^\s*-|\b(answered|typed|earlier in this stream)\b/i.test(reply)) flags.push("copiesMemory");
+  if (/^[\w .-]{1,25}:\s/.test(reply)) flags.push("viewerFormat");
+  const earlier = memory.flatMap((m) => m.replies.map((r) => r.text.toLowerCase()));
+  if (earlier.includes(reply.toLowerCase())) flags.push("repeatsReply");
+  return flags;
+}
+
+if (values.memory) {
+  let rejected = 0;
+  let flagged = 0;
+  const times = [];
+  for (const { first, answeredBy, then, uses } of FOLLOW_UPS) {
+    const ctx1 = toContext(createChatEvent(first, { spoken: true, scene: values.scene }));
+    const p1 = buildPrompt(ctx1, { persona: answeredBy });
+    const r1 = PERSONA_PROMPTS[answeredBy].parse(
+      (await client.generate(p1.prompt, { system: p1.system, maxTokens: 60 })).text,
+    );
+    const memory = [{ said: first, spoken: true, replies: [{ persona: answeredBy, text: r1 }] }];
+    console.log(`
+Streamer said: "${first}"
+  ${answeredBy.padEnd(8)} ${r1}`);
+    console.log(`Then: "${then}" (${uses ? "should use" : "should NOT bring up"} the memory)`);
+    const ctx2 = toContext(createChatEvent(then, { spoken: true, scene: values.scene }));
+    for (const persona of AI_PERSONAS) {
+      const { system, prompt } = buildPrompt(ctx2, { persona, memory });
+      const start = Date.now();
+      const { text } = await client.generate(prompt, { system, maxTokens: 60 });
+      times.push(Date.now() - start);
+      const reply = PERSONA_PROMPTS[persona].parse(text);
+      const check = checkReply(reply);
+      if (!check.ok) rejected++;
+      const flags = memoryFlags(reply, memory);
+      if (flags.length) flagged++;
+      const note = [check.ok ? "" : `rejected: ${check.reason}`, ...flags].filter(Boolean);
+      console.log(
+        `  ${persona.padEnd(8)} ${String(times.at(-1)).padStart(5)} ms  ${reply}${note.length ? `  [${note.join(", ")}]` : ""}`,
+      );
+    }
+  }
+  times.sort((a, b) => a - b);
+  const at = (q) => times[Math.min(times.length - 1, Math.floor(q * times.length))];
+  console.log(
+    `
+model ${client.model}: ${rejected} rejected, ${flagged} flagged of ${times.length}; p50 ${at(0.5)} ms, p95 ${at(0.95)} ms`,
+  );
+  process.exit(0);
+}
 
 let rejected = 0;
 for (const line of SPOKEN_LINES) {
