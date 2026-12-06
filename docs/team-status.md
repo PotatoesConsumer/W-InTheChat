@@ -1,9 +1,8 @@
 # Team status and handoff
 
-Last updated 2026-12-06, for `fix/hater-prompt` (the Hater's prompt quotes no stock
-roasts and says chat knows no numbers the event doesn't give; tried on qwen2.5:3b and
-Qwen3 4B Instruct, `docs/personas.md`. **Prompts changed**: rerun `npm run eval:runs`
-before the study). Before that: #48 (the site's own look, "Night
+Last updated 2026-12-04, for `fix/chat-pops-in` (model replies pop into chat whole instead of
+being typed in letter by letter, which looked like the model generating unchecked text; the
+report's deviations table says so). Before that: #48 (the site's own look, "Night
 Arcade": deep navy, a lime accent, Space Grotesk headings, replacing the Twitch purple;
 picked from three directions on the design canvas
 https://claude.ai/artifact/UFCi4aNVGcMf5ec8zBiiYA; layout and the study are unchanged),
@@ -124,7 +123,7 @@ Don't change these without talking to the team first. The reasons are in the lin
 | Decision | Why | Details |
 |----------|-----|---------|
 | `qwen2.5:3b` only, no Qwen3 | Qwen3's thinking step couldn't be turned off and missed the latency budget | `CLAUDE.md` |
-| The service sends each model reply **whole, once checked** (`streamPartials: false`); the game types it in | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
+| The service sends each model reply **whole, once checked** (`streamPartials: false`); it appears at once (the type-in effect is off since 2026-12-04: it looked like unchecked text being generated) | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
 | Model replies run **one at a time** from a first-in, first-out queue, with deadlines counted from event arrival | One 6 GB GPU; and routing on "is the model busy" made the same events get different chat | `docs/service.md` |
 | No routing decision may depend on timing | The same seed and events must give the same chat (`same-choices`) | `docs/pipeline-contract.md` |
 | Chat history is not sent to the model (`historySize: 0`) | The model copied the history's format and invented follow-ups | `docs/service.md` |
@@ -339,6 +338,7 @@ proposal leaves it blank too).
 | W10 | Done (#29): every prompt describes the shooter (`GAME_CONTEXT`), the Fan answers questions, the Backseat names real actions and is cut at 15 words; the trial's before/after is in `docs/personas.md`. Idle GPU: accepted ~500 ms (decision below). If Prin's pilot with people turns up new problems, do one more pass before the sessions, then freeze the prompts |
 | W11 | Built (#28): `npm run study:analyze`. Run it after the sessions |
 | W12 | Done (#30): `docs/setup.md`, with the prompt versions table. Session logs now record the code version and model, and `study:analyze` prints the version per condition |
+| Hater prompt | Done (`fix/hater-prompt`, 2026-12-06): no quoted roasts to copy, chat knows no numbers the event doesn't give, never greets chat. Tried on qwen2.5:3b and Qwen3 4B Instruct (`docs/personas.md`). **Prompts changed**: rerun `npm run eval:runs` before the study. Qwen3 still makes up numbers on player messages; decide that with the model switch |
 
 ## Waiting on someone
 
