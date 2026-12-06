@@ -133,11 +133,29 @@ test("the streamer's messages come with a memory of earlier ones, written as sen
     buildPrompt(ctx, { persona: "backseat", streamerName: "Pu", memory }).prompt,
     "Earlier in this stream (use it only if the new message refers back to it; never repeat it):\n" +
       '- Pu typed "hi chat", and a lurker answered "hi".\n' +
-      '- Pu typed "what upgrade should I buy first?", and you answered "buy damage first" and ' +
-      "a hater answered \"doesn't matter, you'll die anyway\".\n" +
+      '- Pu typed "what upgrade should I buy first?", and a hater answered ' +
+      "\"doesn't matter, you'll die anyway\".\n" +
       "\n" +
       'Pu typed in chat: "ok which one did you say?"\nWrite the chat message.',
   );
+});
+
+test("memory leaves out the persona's own answers and emoji", () => {
+  const ctx = toContext(createChatEvent("thanks chat", FIXED));
+  const memory = [
+    {
+      said: "anyone hungry? noodles?",
+      replies: [
+        { persona: "backseat", text: "Focus. Kite the brutes. 🍜" },
+        { persona: "fan", text: "noodles hype 🍜🔥" },
+      ],
+    },
+  ];
+  const prompt = buildPrompt(ctx, { persona: "backseat", memory }).prompt;
+  assert.ok(!prompt.includes("Kite the brutes"), "its own answer");
+  assert.ok(!prompt.includes("you answered"));
+  assert.ok(!/\p{Extended_Pictographic}/u.test(prompt), "no emoji");
+  assert.ok(prompt.includes('a fan answered "noodles hype"'));
 });
 
 test("memory: no viewer names, at most maxMemory exchanges, said on stream, unanswered", () => {
