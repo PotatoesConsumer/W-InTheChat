@@ -3,7 +3,7 @@
 A web-based streamer simulator with a real-time, AI-powered audience.
 
 Instead of scripted/random chat messages, viewers are driven by a local LLM
-(`qwen2.5:3b` via [Ollama](https://ollama.com)) that reacts to key in-game events
+(Qwen3 4B Instruct, `qwen3:4b-instruct-2507-q4_K_M`, via [Ollama](https://ollama.com)) that reacts to key in-game events
 and to messages the player types, through distinct viewer personas: **Fan**,
 **Hater**, **Backseat Gamer**, and **Lurker**. A scripted-chat baseline mode is
 included for comparison.
@@ -22,7 +22,7 @@ Full setup, with versions, the optional NVIDIA setting and troubleshooting:
 
 - [Ollama](https://ollama.com) installed locally, with the model pulled:
   ```bash
-  ollama pull qwen2.5:3b
+  ollama pull qwen3:4b-instruct-2507-q4_K_M
   ```
   Model weights are not included in this repo (Qwen Research License).
 - Node.js >= 20

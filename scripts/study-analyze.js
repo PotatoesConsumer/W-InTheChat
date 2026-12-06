@@ -70,7 +70,7 @@ const markdown = [
   "# Study results",
   "",
   `Generated ${new Date().toISOString().slice(0, 10)} by \`npm run study:analyze\` from ` +
-    `${logs.length} session logs. Local model (qwen2.5:3b through Ollama); no hosted API.`,
+    `${logs.length} session logs. Local model through Ollama (each log names it); no hosted API.`,
   "",
   formatSessions(summarizeSessions(logs)),
   formatRatings(await ratings()),

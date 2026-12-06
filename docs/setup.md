@@ -10,7 +10,7 @@ used for every number in the report.
 |---|---|---|
 | Laptop | RTX 4050 Laptop 6 GB, Ryzen 7, 32 GB RAM, Windows 11, on AC power | An NVIDIA GPU with 4 GB free. The model takes about 2.1 GB of VRAM (`docs/benchmark-w09.md`) |
 | Ollama | 0.40.13 | A recent version |
-| Model | `qwen2.5:3b` | The same model. Don't use Qwen3: its thinking step can't be turned off and misses the latency budget (`CLAUDE.md`) |
+| Model | `qwen3:4b-instruct-2507-q4_K_M` | The same model: the non-thinking Qwen3 4B Instruct 2507. Not a plain `qwen3` tag: its thinking step can't be turned off and misses the latency budget (`CLAUDE.md`) |
 | Node.js | 22.14 | 20 or newer |
 | Browser | Chrome | Chrome or another Chromium browser |
 
@@ -23,7 +23,7 @@ used for every number in the report.
    ```
 2. **The model,** about 1.9 GB:
    ```bash
-   ollama pull qwen2.5:3b
+   ollama pull qwen3:4b-instruct-2507-q4_K_M
    ```
    The weights are under the Qwen Research License and are never committed to the repo.
 3. **The project:**
@@ -110,7 +110,7 @@ that, a change is a new version, reported apart.
 | Symptom | Cause and fix |
 |---|---|
 | `Ollama not reachable` when the service starts | Ollama isn't running. Start it from the Start menu, or `ollama serve` |
-| `Model "qwen2.5:3b" not found` | `ollama pull qwen2.5:3b` |
+| `Model "qwen3:4b-instruct-2507-q4_K_M" not found` | `ollama pull qwen3:4b-instruct-2507-q4_K_M` |
 | "chat offline" in the game's top bar | The service isn't running, or is on another port. Start `npm run service`; the page reconnects by itself |
 | The first replies are fallback lines | The model was still loading. Wait for the service's ready line, and warm it before timing anything |
 | `EADDRINUSE` on 8787 or 5173 | Something else has the port. Close it, or `npm run service -- --port 8788` and open the game with `?service=http://127.0.0.1:8788` |

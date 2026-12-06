@@ -15,6 +15,7 @@ and to say whether the AI condition used local generation or the API fallback.
 | Proposal | What we did | Why |
 |---|---|---|
 | Chat appears progressively while the model generates; approved segments are released as they come | Each reply is sent whole once it passes the reply check and the safety filter, and appears in chat at once (until 2026-12-04 the game typed it in). First text and completion are the same moment | A line can't be taken back once shown: a reply cut off mid-way, or one whose later part fails the filter, would leave a half line on screen. The team decided this (`docs/team-status.md`); chat still appears progressively line by line, and replies still arrive in ~500 ms. The type-in effect was dropped because players read it as the model generating unchecked text |
+| `qwen2.5:3b` as the local model | Qwen3 4B Instruct 2507 (`qwen3:4b-instruct-2507-q4_K_M`), the non-thinking build | Picked by the team on 2026-12-06 after trials of qwen2.5:3b, Qwen3 4B Instruct and Gemma 3 4B: Qwen3 read more like chat, used the stream's memory more reliably, and stayed within budget (eval set: 498 / 635 ms p50 / p95 vs 457 / 603 for qwen2.5). It also has the more open licence (Apache 2.0). It makes up game numbers more often, which the prompts only partly fix (`docs/personas.md`) |
 | Hosted language-model API as a contingency if local is too slow | Not built | Local generation stayed well inside the 3 s budget (507 / 721 ms p50 / p95 in the full game), so the condition for the fallback never arose. All results are local |
 | Chat reacts to game events and the player's messages | After 20-40 s with nothing happening, viewers talk among themselves (2-5 lines; the model in ai, fixed lines in scripted). Chat also remembers the last stream's first exchanges | Real chat doesn't go silent between big moments. **Off in the study:** the study's links never send the `quiet` event or the last stream's memory, and the evaluation set leaves `quiet` out (optional) |
 | A typed player message may trigger one response from a selected persona | A chat call ("W in the chat", "press F") gets 3 fixed lines from 3 viewers, the same in both conditions | That's how stream chat answers a call. Fixed lines in both conditions keep it out of the comparison, and the rating sheet leaves them out |
@@ -27,8 +28,8 @@ and to say whether the AI condition used local generation or the API fallback.
 
 ## 1. What was compared
 
-- **AI chat:** four personas (Fan, Hater, Backseat Gamer, Lurker) written by `qwen2.5:3b`
-  running locally through Ollama. Major game events and player messages get a model
+- **AI chat:** four personas (Fan, Hater, Backseat Gamer, Lurker) written by Qwen3 4B Instruct
+  (`qwen3:4b-instruct-2507-q4_K_M`) running locally through Ollama. Major game events and player messages get a model
   reply from the persona the selector picks. Minor events get template lines.
 - **Scripted chat (baseline):** the same game, events, interface, persona selector and
   persona labels. The model replies are replaced by fixed lines per persona
@@ -45,7 +46,7 @@ and to say whether the AI condition used local generation or the API fallback.
 ## 2. Hardware and setup
 
 RTX 4050 Laptop 6 GB, Ryzen 7, 32 GB RAM, Windows 11, on AC power. Ollama 0.40.13,
-`qwen2.5:3b`, Node 22, Chrome. Setup steps: `docs/setup.md`. The NVIDIA power setting was
+`qwen3:4b-instruct-2507-q4_K_M` (the measurements before 2026-12-06 used `qwen2.5:3b`), Node 22, Chrome. Setup steps: `docs/setup.md`. The NVIDIA power setting was
 left at its default (`docs/setup.md`, "Optional").
 
 Reply limits, set from the W08 laptop pilot (`docs/pilot-w08.md`): reply timeout 3000 ms,

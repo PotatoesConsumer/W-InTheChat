@@ -3,7 +3,7 @@
  * into the registered pipeline at real time with the real model, while nvidia-smi samples
  * the GPU. Prints what the limits in PIPELINE_DEFAULTS are set from: event rate, reply
  * latency p50/p95, reply length against maxTokens, fallbacks, chat rate and peak GPU
- * memory. Needs Ollama with qwen2.5:3b. Guide and results: docs/pilot-w08.md.
+ * memory. Needs Ollama with the model (OLLAMA_MODEL). Guide and results: docs/pilot-w08.md.
  *
  *   npm run pilot
  *   npm run pilot -- --minutes 5 --skill 0.9 --seed 3

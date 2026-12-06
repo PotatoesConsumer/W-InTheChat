@@ -4,7 +4,7 @@
  * `npm run ai:voice`: what each persona says to things the streamer says out loud
  * (voice input), with the real model. Checks by eye that chat plays along with jokes in
  * each persona's voice, and that every line passes the reply check (safety filter
- * included). Needs Ollama with qwen2.5:3b.
+ * included). Needs Ollama with the model (OLLAMA_MODEL, default qwen3:4b-instruct-2507-q4_K_M).
  *
  *   npm run ai:voice                  in a run (scene "playing")
  *   npm run ai:voice -- --scene menu  in the game menu: nothing should react to plays

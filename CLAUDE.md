@@ -18,10 +18,10 @@ any of that, update the file in the same PR.
 Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
 
 - Ollama must be running (`http://localhost:11434`) with the model pulled:
-  `ollama pull qwen2.5:3b`
+  `ollama pull qwen3:4b-instruct-2507-q4_K_M`
 - Node >= 20, then `npm install`. Dev dependencies only (ESLint, Prettier); the runtime
   code has no dependencies.
-- Model weights are never committed (Qwen Research License).
+- Model weights are never committed.
 - `OLLAMA_HOST` / `OLLAMA_MODEL` are read from the shell environment. Nothing loads `.env`
   yet, so copying `.env.example` to `.env` has no effect.
 
@@ -65,8 +65,10 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
 
 ## Model
 
-- Use only `qwen2.5:3b`. Do not switch to Qwen3: it runs a thinking step before every
-  reply that `/no_think` and `think:false` did not turn off, so it misses the latency budget.
+- Use `qwen3:4b-instruct-2507-q4_K_M` (Qwen3 4B Instruct 2507, the team's pick on 2026-12-06,
+  replacing the proposal's `qwen2.5:3b`). Only this non-thinking build: plain `qwen3`
+  tags run a thinking step that `/no_think` and `think:false` did not turn off, so they
+  miss the latency budget. `OLLAMA_MODEL=qwen2.5:3b` still works for comparisons.
 - A cold model load can take longer than the client's 15 s timeout. Warm the model with a
   request first before measuring latency.
 - A hosted LLM API is a documented fallback only. Don't implement it unless asked; if it is
@@ -146,7 +148,8 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
     opens offline (the home page's Go live opens it with `#live`) and leaving it ends
     the stream. Offline, the video shows an offline screen (`drawOffline` in
     `hubView.js`), the game stops, the chat box is off and nothing goes to the service. The study's links (`?session=`) and the bot are always live,
-    with no name, no history and the nav hidden.
+    with no name, no history and the nav hidden, and their hub has only Wave Survival
+    (`STUDY_GAMES` in `games.js`).
   - `hub.js`: the game hub and pause menu as plain state (tested), and **the game
     module interface** every mini-game implements. `hubView.js` draws them;
     `games.js` lists the games (Wave Survival for now). More games are planned: add one
@@ -255,7 +258,8 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
   CLI in `scripts/harness.js`.
 - `eval/`: fixed evaluation event sets (scenario format), the output filter test set
   `safety-cases-v1.json` (no slurs in the repo: the filter tests its own blocklist), and
-  `manifest.json` (draft/frozen, sha256). Never edit a frozen set; make a new version.
+  `manifest.json` (draft/frozen, sha256). `event-set-v1.json` is frozen. Never edit a frozen
+  set; make a new version.
   Guides: `docs/evaluation.md`, `docs/pipeline-contract.md`.
 - `docs/report/`: the evaluation report draft (`evaluation-report.md`, measured parts
   filled, **[results]** placeholders for `npm run study:analyze`'s tables) and the

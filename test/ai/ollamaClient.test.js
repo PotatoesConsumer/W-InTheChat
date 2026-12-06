@@ -163,10 +163,10 @@ test("aborting mid-stream stops reading and rejects with the reason", async () =
 });
 
 test("health reports models without throwing", async () => {
-  fakeFetch([json({ models: [{ name: "qwen2.5:3b" }] })]);
+  fakeFetch([json({ models: [{ name: "qwen3:4b-instruct-2507-q4_K_M" }] })]);
   assert.deepEqual(await client().health(), {
     ok: true,
-    models: ["qwen2.5:3b"],
+    models: ["qwen3:4b-instruct-2507-q4_K_M"],
     hasDefaultModel: true,
   });
 

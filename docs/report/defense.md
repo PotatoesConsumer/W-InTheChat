@@ -29,7 +29,7 @@ someone outside the team asking the questions.
 
 | Question | Short answer | Where |
 |---|---|---|
-| Why a 3B model and not something bigger? | It fits a 6 GB laptop GPU next to the game and replies in ~500 ms. Qwen3 couldn't turn its thinking step off and missed the budget | `CLAUDE.md`, `docs/benchmark-w09.md` |
+| Why a 4B model and not something bigger? | It fits a 6 GB laptop GPU next to the game (about 3 GB) and replies in ~500 ms. We first used qwen2.5:3b; plain Qwen3 couldn't turn its thinking step off, but the 2507 Instruct build has none, and in our trials it read more like chat | `CLAUDE.md`, `docs/personas.md` |
 | Why not stream the reply as it's written? | A line can't be taken back once shown, so we only show text that has passed the safety filter. The game types it in instead | `docs/service.md`, "Showing replies" |
 | How do you stop the Hater being abusive? | Prompt rules, then an output filter on every reply (blocks slurs, threats, attacks on the person), then a safe fallback line. Tested on a fixed safety set | `docs/personas.md`, `docs/service.md` |
 | How do you know the scripted chat is a fair baseline? | Same game, events, selector and persona labels; only the reply source differs. Minor events get the same templates in both | `docs/evaluation.md` |

@@ -4,20 +4,22 @@
  * Thin wrapper around the local Ollama REST API (http://localhost:11434).
  * Owns: connecting, retrying on transient failures, and model selection.
  *
- * Model choice (per the proposal):
- *   - qwen2.5:3b — the one and only primary generation path for personas.
- *     Preliminary testing on the RTX 4050 6GB laptop showed this is faster
- *     than Qwen3 4B Instruct (which also carries a reasoning/thinking step
- *     that blows the latency budget), so Qwen3 is not used in this project.
- *     Model weights are NOT bundled with the repo (Qwen Research License) —
- *     each dev must `ollama pull qwen2.5:3b` locally.
+ * Model choice:
+ *   - qwen3:4b-instruct-2507-q4_K_M (Qwen3 4B Instruct 2507) — the one generation path for personas.
+ *     The team picked it on 2026-12-06 over qwen2.5:3b (the proposal's model):
+ *     it's the non-thinking build, so there's no thinking step (the reason
+ *     Qwen3 was ruled out before), replies in ~500 ms, and reads more like chat
+ *     and uses chat's memory better (docs/personas.md, docs/service.md).
+ *     Model weights are NOT bundled with the repo (Apache 2.0, but 2.5 GB) —
+ *     each dev must `ollama pull qwen3:4b-instruct-2507-q4_K_M` locally. OLLAMA_MODEL=qwen2.5:3b still
+ *     runs the old model, for comparisons.
  *   - A hosted LLM API is the documented contingency fallback if local
  *     latency is unacceptable after tuning, but it is NOT implemented yet
  *     (out of scope for the MVP) and must stay opt-in/disclosed when it is.
  */
 
 const DEFAULT_HOST = process.env.OLLAMA_HOST || "http://localhost:11434";
-const DEFAULT_MODEL = process.env.OLLAMA_MODEL || "qwen2.5:3b";
+const DEFAULT_MODEL = process.env.OLLAMA_MODEL || "qwen3:4b-instruct-2507-q4_K_M";
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 

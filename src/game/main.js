@@ -53,7 +53,7 @@ import { startSpeech, speechSupported, SPEECH_LANGUAGES } from "./speech.js";
 import { createReplyLatency } from "./replyLatency.js";
 import { createHub } from "./hub.js";
 import { drawHub, drawPause, drawOffline, hubHit, offlineHit } from "./hubView.js";
-import { GAMES } from "./games.js";
+import { GAMES, STUDY_GAMES } from "./games.js";
 import { createEventBus } from "../events/bus.js";
 import { createGameEvent, createChatEvent } from "../events/schema.js";
 import { connectToService, DEFAULT_SERVICE_URL } from "../service/client.js";
@@ -343,7 +343,7 @@ const mouse = { pointer: null, down: false };
 let clock = 0;
 
 const hub = createHub({
-  games: GAMES,
+  games: locked ? STUDY_GAMES : GAMES, // the study and the bot see only Wave Survival
   makeGame(game) {
     gameInputs.set(game.id, createInput(window, game.bindings));
     return game.create({

@@ -47,6 +47,6 @@ How the three of us work in this repo. Prin owns these conventions; propose chan
 
 ## Never commit
 
-- Model weights (Qwen Research License). Everyone runs `ollama pull qwen2.5:3b` locally.
+- Model weights. Everyone runs `ollama pull qwen3:4b-instruct-2507-q4_K_M` locally.
 - `.env` or any API key, token or password.
 - Participant data from the study, even anonymized drafts. Keep it out of the repo.
