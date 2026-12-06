@@ -7,7 +7,10 @@ sends its last 2 exchanges, saved in the browser, to `POST /memory`. Before that
 `feature/chat-memory` (chat remembers the streamer's last 3
 messages and what it answered; trial with `npm run ai:voice -- --memory`. **Changes the
 ai condition's prompts: rerun `npm run eval:runs` before the study.** The team should look
-at it before the prompts freeze). Before that: #48 (the site's own look, "Night
+at it before the prompts freeze). Before that: #49 (model replies pop into chat whole instead of
+being typed in letter by letter, which looked like the model generating unchecked text; the
+report's deviations table says so),
+#48 (the site's own look, "Night
 Arcade": deep navy, a lime accent, Space Grotesk headings, replacing the Twitch purple;
 picked from three directions on the design canvas
 https://claude.ai/artifact/UFCi4aNVGcMf5ec8zBiiYA; layout and the study are unchanged),
@@ -128,7 +131,7 @@ Don't change these without talking to the team first. The reasons are in the lin
 | Decision | Why | Details |
 |----------|-----|---------|
 | `qwen2.5:3b` only, no Qwen3 | Qwen3's thinking step couldn't be turned off and missed the latency budget | `CLAUDE.md` |
-| The service sends each model reply **whole, once checked** (`streamPartials: false`); the game types it in | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
+| The service sends each model reply **whole, once checked** (`streamPartials: false`); it appears at once (the type-in effect is off since 2026-12-04: it looked like unchecked text being generated) | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
 | Model replies run **one at a time** from a first-in, first-out queue, with deadlines counted from event arrival | One 6 GB GPU; and routing on "is the model busy" made the same events get different chat | `docs/service.md` |
 | No routing decision may depend on timing | The same seed and events must give the same chat (`same-choices`) | `docs/pipeline-contract.md` |
 | Chat history is not sent to the model (`historySize: 0`); a reply to the streamer gets a short memory of their last 3 messages and the replies, as plain sentences (`memorySize: 3`, 2026-12-04) | The model copied the history's `viewer: text` format and invented follow-ups. Without any memory chat forgot what it had just said; sentences with no viewer names gave nothing to copy in the trial | `docs/service.md`, "Memory" |
