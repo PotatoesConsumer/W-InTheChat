@@ -2,7 +2,7 @@
  * Persona prompt trial: runs each persona's prompt on fixed events and player messages
  * with the real model, prints every reply with the weaknesses it was flagged for, then
  * a table of counts and p50/p95 model time. How to read it: docs/personas.md ("Trials").
- * Needs Ollama with qwen2.5:3b; not the pilot benchmark (W08).
+ * Needs Ollama with the model (OLLAMA_MODEL, default qwen3:4b-instruct-2507-q4_K_M); not the pilot benchmark (W08).
  *
  *   npm run ai:personas
  *   npm run ai:personas -- --persona hater,backseat --repeats 2

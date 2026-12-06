@@ -18,10 +18,10 @@ any of that, update the file in the same PR.
 Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
 
 - Ollama must be running (`http://localhost:11434`) with the model pulled:
-  `ollama pull qwen2.5:3b`
+  `ollama pull qwen3:4b-instruct-2507-q4_K_M`
 - Node >= 20, then `npm install`. Dev dependencies only (ESLint, Prettier); the runtime
   code has no dependencies.
-- Model weights are never committed (Qwen Research License).
+- Model weights are never committed.
 - `OLLAMA_HOST` / `OLLAMA_MODEL` are read from the shell environment. Nothing loads `.env`
   yet, so copying `.env.example` to `.env` has no effect.
 
@@ -65,8 +65,10 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
 
 ## Model
 
-- Use only `qwen2.5:3b`. Do not switch to Qwen3: it runs a thinking step before every
-  reply that `/no_think` and `think:false` did not turn off, so it misses the latency budget.
+- Use `qwen3:4b-instruct-2507-q4_K_M` (Qwen3 4B Instruct 2507, the team's pick on 2026-12-06,
+  replacing the proposal's `qwen2.5:3b`). Only this non-thinking build: plain `qwen3`
+  tags run a thinking step that `/no_think` and `think:false` did not turn off, so they
+  miss the latency budget. `OLLAMA_MODEL=qwen2.5:3b` still works for comparisons.
 - A cold model load can take longer than the client's 15 s timeout. Warm the model with a
   request first before measuring latency.
 - A hosted LLM API is a documented fallback only. Don't implement it unless asked; if it is

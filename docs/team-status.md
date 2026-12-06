@@ -3,7 +3,10 @@
 Last updated 2026-12-06, for `feature/study-freeze`: the evaluation event set v1 is
 **frozen** (sha256 in `eval/manifest.json`; a change is a v2), and study and bot links show
 only Wave Survival on the hub (`STUDY_GAMES`), so participants never see the extras.
-The prompts are not frozen yet: that waits for the model decision (Qwen3 or qwen2.5).
+The team picked the model: **`qwen3:4b-instruct-2507-q4_K_M`** (Qwen3 4B Instruct
+2507) replaces `qwen2.5:3b`; run `ollama pull qwen3:4b-instruct-2507-q4_K_M`. The camera's CDN,
+the second game and the unanswered kills are decided (below). The prompts are not frozen
+yet: a safety pass comes first ("Waiting on someone").
 Before that: `feature/idle-chatter` (stacked on `feature/chat-memory`): after
 20-40 s with nothing happening viewers talk among themselves for 2-5 lines (the optional
 `quiet` event, off in the study and the bot), and chat remembers the last stream: Go live
@@ -134,7 +137,10 @@ Don't change these without talking to the team first. The reasons are in the lin
 
 | Decision | Why | Details |
 |----------|-----|---------|
-| `qwen2.5:3b` only, no Qwen3 | Qwen3's thinking step couldn't be turned off and missed the latency budget | `CLAUDE.md` |
+| The model is `qwen3:4b-instruct-2507-q4_K_M` (Qwen3 4B Instruct 2507), decided 2026-12-06 | The non-thinking build has no thinking step (why Qwen3 was ruled out before); ~500 ms replies; reads more like chat and uses the memory better than `qwen2.5:3b`. It makes up numbers more often (9 of 48 eval-set replies vs 1) | `CLAUDE.md`, `docs/personas.md` |
+| The optional camera may load MediaPipe from a CDN (pinned), and stays off in the study | It's free (Apache 2.0) and loads only when the player turns the camera on | `docs/team-status.md`, W11 |
+| A second game: The Dark House and Just Chatting (#47), extras outside the study; study links show only Wave Survival | 2 of 3 W10 pilot players asked for one; the study measures one game | `docs/team-status.md`, #47 |
+| Half the kills going without a chat line is fine for the study | Coalescing and the rate limit keep chat readable; both conditions get the same events | `docs/pilot-w08.md`, finding 1 |
 | The service sends each model reply **whole, once checked** (`streamPartials: false`); it appears at once (the type-in effect is off since 2026-12-04: it looked like unchecked text being generated) | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
 | Model replies run **one at a time** from a first-in, first-out queue, with deadlines counted from event arrival | One 6 GB GPU; and routing on "is the model busy" made the same events get different chat | `docs/service.md` |
 | No routing decision may depend on timing | The same seed and events must give the same chat (`same-choices`) | `docs/pipeline-contract.md` |
@@ -356,8 +362,6 @@ proposal leaves it blank too).
 
 | What | Waiting on |
 |------|------------|
-| OK for W11's CDN exception, and keeping the camera off in the study | the whole team |
-| A second game, as 2 of 3 pilot players asked (W10 pilot) | the whole team |
-| Whether half the kills going without a chat line is fine for the study (`docs/pilot-w08.md`, finding 1) | the whole team |
+| Safety: streamer messages that bait chat (self-harm jokes, "worst country", gender, religion, looks) get replies the filter doesn't catch, in both models. Fix before the prompts freeze | Sittipon |
 | Recording the Month-1 demo clip | Prin (or anyone) |
 | W08 findings 3 and 5 (template lines all Fan, reply quality) in `docs/demo-m2.md`; 1 was fixed in #19, 2 and 4 in #20 | Sittipon |

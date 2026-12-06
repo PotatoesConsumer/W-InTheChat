@@ -4,7 +4,7 @@ The service is the local process between the game and the model. The game posts 
 the pipeline decides how the chat answers, and replies come back to the browser over SSE.
 
 ```
-game ──POST /events──▶ bus ──▶ pipeline ──▶ context builder ──▶ qwen2.5:3b (Ollama)
+game ──POST /events──▶ bus ──▶ pipeline ──▶ context builder ──▶ Qwen3 4B (Ollama)
  ▲                                  │                                  │ reply text
  └──────GET /stream (SSE)◀── chat_message updates ◀── reply check ◀────┘
 ```
