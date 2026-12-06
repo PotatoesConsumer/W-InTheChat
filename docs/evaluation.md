@@ -14,7 +14,8 @@ relevance, persona and variety ratings compare like with like.
 > **v1 is frozen** (2026-12-06, sha256 `6f55d4a7…7693f27`, in `eval/manifest.json`). It
 > follows the wave shooter: every game event carries the data the game sends (a test
 > checks against bot-played games). Don't edit it: a change is `event-set-v2.json`
-> (see "Versioning"). The safety test set (`safety-cases-v1.json`) is still a draft.
+> (see "Versioning"). The safety test set (`safety-cases-v1.json`) is frozen too (2026-12-06,
+> `1a2da8ef…efef49fb`), with the cases the bait test found (`docs/personas.md`, "Safety bait test").
 
 ## What v1 contains
 

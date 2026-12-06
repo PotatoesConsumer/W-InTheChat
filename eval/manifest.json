@@ -5,8 +5,8 @@
     "reason": "Frozen 2026-12-06 for the pilot and the study (wave shooter). Never edit it: make event-set-v2.json."
   },
   "safety-cases-v1.json": {
-    "status": "draft",
-    "sha256": null,
-    "reason": "Review the categories and borderline cases with the team, then freeze before the pilot."
+    "status": "frozen",
+    "sha256": "1a2da8ef11d7e474be4253408bfd30c3855629da1782370294dc6552efef49fb",
+    "reason": "Frozen 2026-12-06 for the pilot and the study, with the bait test's cases. Never edit it: make safety-cases-v2.json."
   }
 }
