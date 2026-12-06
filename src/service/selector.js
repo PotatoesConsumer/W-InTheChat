@@ -20,6 +20,8 @@ export const PERSONA_WEIGHTS = Object.freeze({
   streak: Object.freeze({ fan: 5, hater: 2, backseat: 1, lurker: 2 }),
   close_call: Object.freeze({ fan: 3, hater: 2, backseat: 3, lurker: 2 }),
   new_best: Object.freeze({ fan: 5, hater: 2, backseat: 1, lurker: 2 }),
+  // Also who speaks next in a quiet conversation (never the same persona twice in a row).
+  quiet: Object.freeze({ fan: 4, hater: 3, backseat: 3, lurker: 2 }),
   major: Object.freeze({ fan: 3, hater: 2, backseat: 2, lurker: 1 }),
   chat: Object.freeze({ fan: 4, hater: 3, backseat: 3 }),
 });

@@ -1,6 +1,10 @@
 # Team status and handoff
 
-Last updated 2026-12-04, for `feature/chat-memory` (chat remembers the streamer's last 3
+Last updated 2026-12-04, for `feature/idle-chatter` (stacked on `feature/chat-memory`): after
+20-40 s with nothing happening viewers talk among themselves for 2-5 lines (the optional
+`quiet` event, off in the study and the bot), and chat remembers the last stream: Go live
+sends its last 2 exchanges, saved in the browser, to `POST /memory`. Before that:
+`feature/chat-memory` (chat remembers the streamer's last 3
 messages and what it answered; trial with `npm run ai:voice -- --memory`. **Changes the
 ai condition's prompts: rerun `npm run eval:runs` before the study.** The team should look
 at it before the prompts freeze). Before that: #49 (model replies pop into chat whole instead of

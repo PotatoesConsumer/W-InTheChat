@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createEventBus } from "../../src/events/bus.js";
 import { createGameEvent, createChatEvent } from "../../src/events/schema.js";
 import { validateChatMessage } from "../../src/events/chatMessage.js";
-import startPipeline, { PIPELINE_DEFAULTS } from "../../src/service/pipeline.js";
+import startPipeline, { PIPELINE_DEFAULTS, checkCarryOver } from "../../src/service/pipeline.js";
 import {
   EVENT_LINES,
   FALLBACK_LINES,
@@ -584,4 +584,78 @@ test("memory can be turned off, and chat calls aren't remembered", async () => {
   on.bus.publish(createChatEvent("ok what now", { id: "c2", ts: Date.now() + 5_000 }));
   await on.handle.idle();
   assert.ok(!on.calls.at(-1).prompt.includes("W in the chat"));
+});
+
+const quickTalk = { conversationLines: [3, 3], conversationGapMs: [0, 0] };
+
+test("a quiet moment starts a conversation: each line answers the last, never the same persona twice in a row", async () => {
+  const { bus, messages, handle, calls } = setup(
+    ["first line here", "second line here", "third"],
+    quickTalk,
+  );
+  bus.publish(game("quiet", { scene: "playing" }));
+  await handle.idle();
+
+  const lines = finals(messages);
+  assert.equal(lines.length, 3);
+  assert.ok(lines.every((m) => m.eventId === "evt-quiet" && m.source === "ai"));
+  lines.slice(1).forEach((m, i) => assert.notEqual(m.persona, lines[i].persona));
+  assert.ok(calls[0].prompt.includes("Start some small talk"));
+  assert.ok(calls[1].prompt.includes('said "first line here"\nAnswer the last'));
+  assert.ok(calls[2].prompt.includes('said "second line here"\nAnswer the last'));
+});
+
+test("quiet conversations: same seed, same speakers, whatever the model says; scripted too", async () => {
+  const speakers = async (deps, script) => {
+    const { bus, messages, handle } = setup(script, {
+      ...quickTalk,
+      conversationLines: [2, 5],
+      ...deps,
+    });
+    // 30 s apart, like the game sends them (closer ones would coalesce as repeats).
+    const t0 = Date.now();
+    for (let i = 0; i < 4; i++) {
+      bus.publish(createGameEvent("quiet", {}, { id: `q${i}`, ts: t0 + i * 30_000 }));
+    }
+    await handle.idle();
+    return finals(messages).map((m) => `${m.eventId}:${m.persona}:${m.viewer}`);
+  };
+  const a = await speakers({}, ["one reply"]);
+  const b = await speakers({}, [new Error("down")]);
+  assert.deepEqual(a, b);
+  assert.ok(a.length >= 8 && a.length <= 20);
+
+  const scripted = await speakers({ condition: "scripted", generate: undefined }, ["unused"]);
+  assert.deepEqual(scripted, a, "the scripted baseline shows the same speakers");
+});
+
+test("stopping the pipeline drops the rest of a conversation", async () => {
+  const { bus, messages, handle } = setup(["a line here"], {
+    conversationLines: [5, 5],
+    conversationGapMs: [60_000, 60_000],
+  });
+  bus.publish(game("quiet"));
+  await new Promise((r) => setTimeout(r, 50));
+  handle.stop();
+  await handle.idle();
+  assert.equal(finals(messages).length, 1);
+});
+
+test("a new stream remembers the last one and forgets the stream before's own memory", async () => {
+  const { bus, handle, calls } = setup(["sure thing", "you said wave 8"]);
+  bus.publish(createChatEvent("this stream's message", { id: "c1", ts: Date.now() }));
+  await handle.idle();
+  const carried = checkCarryOver([
+    { said: "goal is wave 8", replies: [{ persona: "fan", text: "W goal" }] },
+  ]);
+  assert.ok(carried.ok);
+  handle.setLastStream(carried.value);
+  bus.publish(createChatEvent("what was my goal?", { id: "c2", ts: Date.now() + 5_000 }));
+  await handle.idle();
+  assert.ok(calls[1].prompt.includes('- Last stream, the streamer typed "goal is wave 8"'));
+  assert.ok(!calls[1].prompt.includes("this stream's message"), "the old stream's memory is gone");
+  assert.equal(
+    checkCarryOver([{ said: "x", replies: [{ persona: "nobody", text: "y" }] }]).ok,
+    false,
+  );
 });

@@ -280,3 +280,25 @@ test("badges: earned once, remembered, unknown ids and junk ignored", () => {
   storage.setItem("witc.badges", '{"oops": true}');
   assert.deepEqual(store.badges(), []);
 });
+
+test("chat's memory of the last stream: its last player messages and their first replies", async () => {
+  const { carryOverMemory } = await import("../../src/ui/profile.js");
+  const streams = [
+    {
+      chat: {
+        replies: [
+          { eventId: "a", you: "hi chat", persona: "lurker", text: "hi" },
+          { eventId: "b", you: "goal is wave 8", persona: "fan", text: "W goal" },
+          { eventId: "c", you: "brb", persona: "hater", text: "finally" },
+        ],
+      },
+    },
+    { chat: { replies: [{ you: "older stream", persona: "fan", text: "old" }] } },
+  ];
+  assert.deepEqual(carryOverMemory(streams), [
+    { said: "goal is wave 8", replies: [{ persona: "fan", text: "W goal" }] },
+    { said: "brb", replies: [{ persona: "hater", text: "finally" }] },
+  ]);
+  assert.deepEqual(carryOverMemory([]), []);
+  assert.deepEqual(carryOverMemory([{ id: "no chat" }]), []);
+});

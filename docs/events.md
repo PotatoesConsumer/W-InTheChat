@@ -113,6 +113,7 @@ else `new_best` the first time a run passes the best wave of earlier runs, else 
 | `streak` | major | went on a kill streak without getting hit |
 | `close_call` | major | barely survived a wave on low health |
 | `new_best` | major | reached their furthest wave yet |
+| `quiet` | major | has been quiet for a while (optional; the game sends it after 20–40 s with nothing happening, never in the study or the bot: viewers talk among themselves, `docs/service.md` "Quiet moments": `{scene}`) |
 
 To add an event: add an entry to `GAME_EVENTS`, add a row here and run `npm test`.
 

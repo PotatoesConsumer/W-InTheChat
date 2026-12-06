@@ -161,3 +161,23 @@ test("memory is only for the streamer's messages, never game events", () => {
   assert.ok(!buildPrompt(ctx, { memory }).prompt.includes("Earlier"));
   assert.throws(() => buildPrompt(ctx, { memory: "hi" }), /memory must be an array/);
 });
+
+test("a quiet moment asks for small talk with chat, then answers to the last line", () => {
+  const ctx = toContext(createGameEvent("quiet", { scene: "playing" }, FIXED));
+  const start = buildPrompt(ctx, { persona: "fan", streamerName: "Pu", conversation: [] }).prompt;
+  assert.ok(start.startsWith("Nothing is happening on stream right now"));
+  assert.ok(start.includes("Start some small talk with the other viewers, not with Pu"));
+  assert.ok(!start.includes("Event:"), "not a reaction to an event");
+
+  const next = buildPrompt(ctx, {
+    persona: "hater",
+    conversation: [
+      { persona: "fan", text: "anyone else up at 2am" },
+      { persona: "hater", text: "only for the fails" },
+      { persona: "backseat", text: "they should buy boots" },
+    ],
+  }).prompt;
+  assert.ok(next.includes('- a fan said "anyone else up at 2am"\n- you said "only for the fails"'));
+  assert.ok(next.includes('- a backseat gamer said "they should buy boots"\nAnswer the last'));
+  assert.ok(!/^\w+: /m.test(next), "no viewer: text lines");
+});
