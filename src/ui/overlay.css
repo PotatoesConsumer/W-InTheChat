@@ -1,30 +1,33 @@
 /*
- * The stream page, laid out like a real streaming site (Twitch): a slim top bar, the
- * video with the stream's info bar under it, and chat on the right. Flat greys, one
- * accent colour (the platform purple) for actions, and chat names in their own colours.
+ * The stream page, laid out like a streaming site: a slim top bar, the video with the
+ * stream's info bar under it, and chat on the right. The look is "Night Arcade", our own:
+ * deep navy, one lime accent for actions and big moments (dark text on it), bright chat
+ * names per persona, Space Grotesk for headings and numbers over Inter.
  */
 
 :root {
-  --bg: #0e0e10;
-  --panel: #18181b;
-  --raised: #1f1f23;
-  --border: #2f2f35;
-  --text: #efeff1;
-  --muted: #adadb8;
-  --faint: #6f6f78;
-  --accent: #9147ff;
-  --accent-hover: #772ce8;
-  --live: #eb0400;
-  --good: #00c86f;
+  --bg: #0b0d17;
+  --panel: #10131f;
+  --raised: #1b2033;
+  --border: #23273a;
+  --text: #eceef6;
+  --muted: #8d93ad;
+  --faint: #6f7594;
+  --accent: #c6f432;
+  --accent-hover: #d9ff6b;
+  --on-accent: #0b0d17;
+  --live: #ff4d5e;
+  --good: #4ade80;
 
   /* Chat name colours: Twitch's default palette, one per persona. */
-  --fan: #ff69b4;
-  --hater: #ff4500;
-  --backseat: #1e90ff;
-  --lurker: #5f9ea0;
-  --player: #bf94ff;
-  --donation: #f0b429;
+  --fan: #ff7ac6;
+  --hater: #ff8a4c;
+  --backseat: #5ab0ff;
+  --lurker: #7fc8c0;
+  --player: #b9a6ff;
+  --donation: #ffc94d;
 
+  --font-display: "Space Grotesk", Inter, "Segoe UI Variable Display", "Segoe UI", sans-serif;
   --font: Inter, "Segoe UI Variable Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -55,6 +58,22 @@ button {
   font: inherit;
 }
 
+/* Headings, the brand and the big numbers use the display face. */
+h1,
+h2,
+h3,
+.brand,
+.channel-name,
+.stat-value,
+.featured-title,
+.section-title,
+.tile-title,
+.profile-name,
+.summary-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
 /* Top bar */
 
 .topbar {
@@ -64,7 +83,7 @@ button {
   height: 50px;
   padding: 0 16px;
   background: var(--panel);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
   z-index: 1;
 }
@@ -84,9 +103,9 @@ button {
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 4px;
+  border-radius: 9px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 800;
   font-size: 17px;
 }
@@ -112,12 +131,12 @@ button {
 }
 
 .topnav a:hover {
-  color: #bf94ff;
+  color: var(--accent);
 }
 
 .topnav a[aria-current="page"] {
   border-bottom-color: var(--accent);
-  color: #bf94ff;
+  color: var(--text);
 }
 
 .topbar-avatar {
@@ -128,7 +147,7 @@ button {
   margin-left: 4px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
   text-decoration: none;
 }
@@ -141,7 +160,7 @@ button {
   padding: 0 12px;
   border-radius: 4px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -168,7 +187,7 @@ button.button {
 }
 
 .button.secondary:hover {
-  background: #26262c;
+  background: #252b42;
 }
 
 /* Whether you're live, at a glance: red with the uptime, grey when offline. */
@@ -196,11 +215,11 @@ button.button {
 
 .live-pill.on {
   background: var(--live);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .live-pill.on::before {
-  background: #fff;
+  background: var(--on-accent);
 }
 
 /* The study and the benchmark stay on the stream: no way off it. */
@@ -244,7 +263,7 @@ body[data-locked] .topbar-avatar {
 }
 
 .toggle:hover {
-  background: #26262c;
+  background: #252b42;
   color: var(--text);
 }
 
@@ -372,7 +391,7 @@ body[data-locked] .topbar-avatar {
   border-radius: 50%;
   background: var(--accent);
   box-shadow: inset 0 0 0 3px var(--bg);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 22px;
   font-weight: 800;
 }
@@ -398,7 +417,7 @@ body[data-locked] .topbar-avatar {
 
 .channel-avatar.offline::after {
   content: "OFFLINE";
-  background: #53535f;
+  background: #3a3f57;
 }
 
 .stream-meta {
@@ -429,7 +448,7 @@ body[data-locked] .topbar-avatar {
 
 .category {
   margin-right: 4px;
-  color: #bf94ff;
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -499,7 +518,7 @@ body[data-locked] .topbar-avatar {
   background: var(--donation);
 }
 .hype-fill[data-level="hyped"] {
-  background: #ff7f50;
+  background: var(--hater);
 }
 .hype-fill[data-level="on-fire"] {
   background: var(--live);
@@ -605,7 +624,7 @@ body[data-locked] .topbar-avatar {
   height: 18px;
   margin-right: 4px;
   border-radius: 3px;
-  color: #fff;
+  color: var(--on-accent);
   font-size: 11px;
   font-weight: 700;
   line-height: 18px;
@@ -615,14 +634,14 @@ body[data-locked] .topbar-avatar {
 
 /* Badges as glyphs, no image files: a heart, a gem and a play mark. */
 .badge-sub {
-  background: #8205b4;
+  background: var(--fan);
 }
 .badge-sub::before {
   content: "♥";
 }
 
 .badge-vip {
-  background: #e005b9;
+  background: var(--backseat);
 }
 .badge-vip::before {
   content: "◆";
@@ -757,7 +776,7 @@ body[data-locked] .topbar-avatar {
   border: 0;
   border-radius: 4px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
   cursor: pointer;
 }
@@ -828,7 +847,7 @@ body[data-locked] .topbar-avatar {
 
 .study-button.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
 }
 
