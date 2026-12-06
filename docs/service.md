@@ -151,9 +151,11 @@ has no model and no memory.
 ### Showing replies
 
 A model reply is sent as **one `chat_message` update, once it's complete and has passed
-the reply check** (`streamPartials: false`). The game types the line in
-(`typeInDelay` in `src/ui/chatOverlay.js`, about 22 ms a character, at most 1.1 s a
-line) so chat still appears progressively, as the proposal asks.
+the reply check** (`streamPartials: false`). The game shows the line all at once, like
+a real chat line. Until 2026-12-04 it typed the line in (`TYPE_IN` in
+`src/ui/chatOverlay.js`, about 22 ms a character, at most 1.1 s a line); players read
+that as the model still generating unchecked text, so it's off (`NO_TYPING`). Chat still
+appears progressively line by line, each persona's reply as it's ready.
 
 Why not stream partial text: a line can't be taken back once it's on screen. If a reply
 times out, fails or turns out unsafe after part of it was shown, the edge-case contract
