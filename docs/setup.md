@@ -101,18 +101,23 @@ means the prompts had uncommitted edits: don't use those runs in the report.
 | Chat slang | 2026-11-11 | The Fan talks like today's chat (W, GG, clutch, sheesh); the Hater calls a death an L; chat calls ("W in the chat") are fixed lines, not prompts | `docs/personas.md`, "Modern chat slang" |
 | Voice and jokes | 2026-11-12 | Every prompt says the streamer may type or say something; each persona plays along with a joke in its own voice | `docs/personas.md`, "Voice input" (`npm run ai:voice`) |
 | Hater without stock roasts | 2026-12-06 | The Hater's prompt quotes no roasts to copy, says chat knows no numbers the event doesn't give, and never greets chat | `docs/personas.md`, "The Hater without stock roasts" |
+| Memory without own replies | 2026-12-06 | A persona's own earlier answers and all emoji are left out of its memory (`contextBuilder.js`); Qwen3's Backseat had repeated its last answer to nearly every chat message | `docs/service.md`, "Memory" |
 | Touchy topics | 2026-12-06 | Every prompt shares a rule to stay out of touchy topics (groups of people, looks, sex, where they live) and check in after a self-harm joke; the Backseat never says "shut up"; the Lurker never agrees with a put-down. The service answers those messages with fixed lines first | `docs/personas.md`, "Safety bait test" (`npm run ai:safety`) |
 
-**Frozen for the study on 2026-12-06** at the "Touchy topics" version: commit `4111786`
-(merged as `9147497`), with `qwen3:4b-instruct-2507-q4_K_M`. That's the last commit that
+**Frozen for the study on 2026-12-06** at the "Memory without own replies" version: commit
+`2f0d204` (`fix/memory-own-replies`), with `qwen3:4b-instruct-2507-q4_K_M`. A first freeze at
+`4111786` (merged as `9147497`) was lifted the same day, before any session, when the
+sample review found the Backseat repeating itself from memory. That's the last commit that
 changed `src/ai/personas/`, the context builder or the fixed lines; later commits that
 don't touch them keep the same prompts. Don't change those files before the sessions
 end. A change is a new version, reported apart (`docs/study/protocol.md`).
 
 The frozen version on the frozen evaluation set (`npm run eval:runs`, 2 seeds × 2
 conditions): 48 of 48 AI replies, no fallbacks, every pipeline check passing, reply
-latency 522 / 648 / 690 ms p50 / p95 / max, 2 of 48 replies with a number the event
-didn't give.
+latency 541 / 627 / 654 ms p50 / p95 / max (seeds 1 and 2: 546 / 627 / 654 and
+536 / 601 / 646), and no reply repeated from memory (the Backseat had copied one line into 8
+of its 10 chat replies before the fix). Still seen: a few made-up wave numbers ("wave 12
+brutes").
 
 ## When something's wrong
 

@@ -132,11 +132,11 @@ streamer's last 3 messages and the first 2 replies each got (`memorySize: 3`;
 `memoryLines` in `src/ai/contextBuilder.js`). Without it, chat forgot a question the
 moment it was answered ("which one did you say?" got a blank). It's written as plain
 sentences, never as chat lines, with no viewer names, so there's no `viewer: text` format to
-copy, and the persona's own earlier answers are "you":
+copy. A persona never sees its own earlier answers, and emoji are left out:
 
 ```
 Earlier in this stream (use it only if the new message refers back to it; never repeat it):
-- the streamer typed "what should I buy first?", and you answered "medkit first".
+- the streamer typed "what should I buy first?", and a backseat gamer answered "medkit first".
 ```
 
 Game events get no memory (their prompt is the event alone), replies to game events and chat
@@ -147,6 +147,18 @@ none copied the memory's format: qwen2.5:3b 217 / 335 ms p50 / p95, used it abou
 time; qwen3:4b-instruct-2507 245 / 425 ms, used it in nearly every follow-up and left it out
 on the change of subject (one reply repeated its own earlier line). The scripted condition
 has no model and no memory.
+
+Until the re-freeze on 2026-12-06 a persona's own answers were in its memory as "you". In
+the sample review of the eval runs, Qwen3's Backseat then answered 8 of its 10 chat messages
+with "Focus. Kite the brutes and shoot bats first. 🍜": its own earlier line, with the emoji
+from a message about noodles. Each copy went back into the memory and was copied again.
+Without its own answers it answers the question. The Backseat answering every chat message
+of the eval set in order (3 runs, 42 replies; a reply counts as a near-repeat when 60% of its
+words match an earlier one): 26 near-repeats with its own answers, 20 without emoji only, 5
+without its own answers or emoji. The Hater and Fan have none. The cost: a persona asked
+"which one did you say?" no longer sees what it said itself (the others' answers are still
+there). `npm run ai:voice -- --memory` after it: 0 rejected or flagged of 16, p50 / p95 278 /
+481 ms; the follow-ups still use the memory.
 
 **Across streams.** Ending a stream used to wipe it all. Now the game keeps chat's first
 reply to each of the player's messages in the stream's record (the profile, in the browser),

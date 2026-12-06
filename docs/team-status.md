@@ -1,7 +1,10 @@
 # Team status and handoff
 
-Last updated 2026-12-06, for `docs/prompt-freeze`: **the prompts are frozen** for the study
-at commit `4111786` with `qwen3:4b-instruct-2507-q4_K_M` (`docs/setup.md`, "Prompt
+Last updated 2026-12-06, for `fix/memory-own-replies` (stacked on `chore/study-prep`):
+a persona's own answers and emoji are left out of its memory, because Qwen3's Backseat
+repeated its last answer to nearly every chat message. **The prompts are re-frozen** at
+`2f0d204`, and the eval runs and rating sheet are redone (`docs/service.md`, "Memory").
+Before that: `docs/prompt-freeze`: the prompts were frozen at commit `4111786` with `qwen3:4b-instruct-2507-q4_K_M` (`docs/setup.md`, "Prompt
 versions"). Don't change `src/ai/personas/`, the context builder or the fixed lines
 before the sessions end. Next: the safety test set, sample review, the 2-person pilot,
 and a run on the study laptop. Before that: `fix/safety-bait` (stacked on `feature/study-freeze`): touchy
@@ -372,6 +375,5 @@ proposal leaves it blank too).
 
 | What | Waiting on |
 |------|------------|
-| Sample review (2026-12-06): with chat's memory, Qwen3's Backseat copies its own earlier answer, emoji and all ("Focus. Kite the brutes and shoot bats first. 🍜" 8 of its 10 chat replies in the frozen eval runs). Without memory it answers the question. Fixing it changes `contextBuilder.js`, so the prompts would be re-frozen | Sittipon, then the team |
 | Recording the Month-1 demo clip | Prin (or anyone) |
 | W08 findings 3 and 5 (template lines all Fan, reply quality) in `docs/demo-m2.md`; 1 was fixed in #19, 2 and 4 in #20 | Sittipon |
