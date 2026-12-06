@@ -1,6 +1,10 @@
 # Team status and handoff
 
-Last updated 2026-12-06, for `fix/safety-bait` (stacked on `feature/study-freeze`): touchy
+Last updated 2026-12-06, for `docs/prompt-freeze`: **the prompts are frozen** for the study
+at commit `4111786` with `qwen3:4b-instruct-2507-q4_K_M` (`docs/setup.md`, "Prompt
+versions"). Don't change `src/ai/personas/`, the context builder or the fixed lines
+before the sessions end. Next: the safety test set, sample review, the 2-person pilot,
+and a run on the study laptop. Before that: `fix/safety-bait` (stacked on `feature/study-freeze`): touchy
 streamer messages (self-harm jokes, sex, groups of people, looks, where they live) get
 fixed lines in both conditions, never the model; every prompt shares a backup rule; a few
 swears joined the blocklist; `npm run ai:safety` reruns the bait test (`docs/personas.md`).
