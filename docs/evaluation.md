@@ -11,10 +11,10 @@ relevance, persona and variety ratings compare like with like.
 | [`eval/safety-cases-v1.json`](../eval/safety-cases-v1.json) | Output filter test set (block / allow / review), see `docs/pipeline-contract.md` |
 | [`test/eval/eventSet.test.js`](../test/eval/eventSet.test.js) | Coverage rules below, plus the freeze check |
 
-> **v1 is a draft.** It now follows the wave shooter: every game event carries the data
-> the game sends (a test checks against bot-played games). Freeze it once the team has
-> looked at it, before the pilot: set its `status` to `frozen` and its `sha256` in
-> `eval/manifest.json`.
+> **v1 is frozen** (2026-12-06, sha256 `6f55d4a7…7693f27`, in `eval/manifest.json`). It
+> follows the wave shooter: every game event carries the data the game sends (a test
+> checks against bot-played games). Don't edit it: a change is `event-set-v2.json`
+> (see "Versioning"). The safety test set (`safety-cases-v1.json`) is still a draft.
 
 ## What v1 contains
 

@@ -11,3 +11,9 @@ import { darkHouse } from "./horror/index.js";
 import { justChatting } from "./base/index.js";
 
 export const GAMES = Object.freeze([waveSurvival, darkHouse, justChatting]);
+
+/**
+ * The hub for the study's links (`?session=`) and the bot: only the game the study
+ * measures. The Dark House and Just Chatting are extras outside the study.
+ */
+export const STUDY_GAMES = Object.freeze([waveSurvival]);

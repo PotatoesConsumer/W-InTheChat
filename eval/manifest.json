@@ -1,8 +1,8 @@
 {
   "event-set-v1.json": {
-    "status": "draft",
-    "sha256": null,
-    "reason": "The game event catalog is a placeholder until the mini-game is chosen."
+    "status": "frozen",
+    "sha256": "6f55d4a7275bb8d2aca42ca5ccca03f4fa9b93a5a41f7fc6dfde2855d7693f27",
+    "reason": "Frozen 2026-12-06 for the pilot and the study (wave shooter). Never edit it: make event-set-v2.json."
   },
   "safety-cases-v1.json": {
     "status": "draft",

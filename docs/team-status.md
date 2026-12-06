@@ -1,6 +1,10 @@
 # Team status and handoff
 
-Last updated 2026-12-04, for `feature/idle-chatter` (stacked on `feature/chat-memory`): after
+Last updated 2026-12-06, for `feature/study-freeze`: the evaluation event set v1 is
+**frozen** (sha256 in `eval/manifest.json`; a change is a v2), and study and bot links show
+only Wave Survival on the hub (`STUDY_GAMES`), so participants never see the extras.
+The prompts are not frozen yet: that waits for the model decision (Qwen3 or qwen2.5).
+Before that: `feature/idle-chatter` (stacked on `feature/chat-memory`): after
 20-40 s with nothing happening viewers talk among themselves for 2-5 lines (the optional
 `quiet` event, off in the study and the bot), and chat remembers the last stream: Go live
 sends its last 2 exchanges, saved in the browser, to `POST /memory`. Before that:
@@ -352,7 +356,6 @@ proposal leaves it blank too).
 
 | What | Waiting on |
 |------|------------|
-| A look at the wave shooter and the rewritten evaluation set (`eval/event-set-v1.json`, `docs/evaluation.md`) before both are frozen | the whole team |
 | OK for W11's CDN exception, and keeping the camera off in the study | the whole team |
 | A second game, as 2 of 3 pilot players asked (W10 pilot) | the whole team |
 | Whether half the kills going without a chat line is fine for the study (`docs/pilot-w08.md`, finding 1) | the whole team |

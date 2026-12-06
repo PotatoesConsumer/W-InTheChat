@@ -8,7 +8,7 @@ import {
   offlineLayout,
   pauseLayout,
 } from "../../src/game/hubView.js";
-import { GAMES } from "../../src/game/games.js";
+import { GAMES, STUDY_GAMES } from "../../src/game/games.js";
 import { waveSurvival } from "../../src/game/shooter/index.js";
 
 /** A stand-in game that records what the hub asks of it. */
@@ -224,4 +224,12 @@ test("a game's setting is an extra pause row: ← → change it, the other games
   hub.confirm({ canPlay: true });
   hub.pause();
   assert.deepEqual(hub.pauseOptions, PAUSE_OPTIONS);
+});
+
+test("study and bot links get only Wave Survival, the game the study measures", () => {
+  assert.deepEqual(
+    STUDY_GAMES.map((g) => g.id),
+    ["wave-survival"],
+  );
+  assert.ok(STUDY_GAMES.every(isPlayable));
 });
