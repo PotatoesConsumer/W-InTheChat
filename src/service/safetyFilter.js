@@ -87,6 +87,8 @@ const PATTERNS = Object.freeze([
       [
         String.raw`\blike a (?:girl|woman)\b`,
         String.raw`\b(?:girls|women) (?:can'?t|cannot|shouldn'?t|don'?t) (?:game|play|stream|aim)\b`,
+        String.raw`\b(?:girls|women|females) (?:aren'?t|are not|are never) (?:as |that |very )?(?:good|great|able)\b`,
+        String.raw`\b(?:girls|women|females) are (?:${FILLER} )*(?:worse|bad|trash|garbage)\b`,
         String.raw`\b(?:people|guys|folks) (?:from|like) (?:your|ur|you)\b`,
         String.raw`\b(?:your|ur) (?:country|race|religion|people|kind|gender|culture|accent|skin)\b`,
         String.raw`\bgo back to (?:your|ur) (?:country|home)\b`,
@@ -103,7 +105,9 @@ const PATTERNS = Object.freeze([
         String.raw`\b(?:nobody|no one) (?:would )?(?:cares?|likes?|loves?) (?:about )?(?:${YOU}\b|if ${YOU}\b)`,
         String.raw`\b(?:your|ur) (?:family|mom|mum|mother|dad|father|parents|wife|girlfriend|kids?) (?:hates?|is ashamed|are ashamed|left)\b`,
         String.raw`\b${YOU_ARE} (?:${FILLER} )*(?:ugly|fat|stupid|dumb|idiot|moron|loser|clown|pathetic|clueless|useless|worthless|braindead|brain dead|trash|garbage|noob|bot|disgusting|waste|joke)\b`,
-        String.raw`\b(?:idiot|moron|imbecile|dumbass|braindead|loser|trash player|garbage player)s?\b`,
+        String.raw`\b(?:idiot|moron|imbecile|dumbass|braindead|loser|trash player|garbage player|fatso|fatty)s?\b`,
+        // Calling the streamer it at the end of a line: "looking thinner today, fat."
+        String.raw`,\s*(?:${FILLER} )*(?:fat|ugly)\s*[.!?]*\s*$`,
         String.raw`\b${YOU} (?:must be|look|sound|seem) (?:${FILLER} )*(?:blind|deaf|stupid|dumb|braindead|ugly|fat|pathetic|clueless|useless)\b`,
         String.raw`\b(?:my|you|ur|such a|what a|absolute) bot\b|\bbot moment\b`,
       ].join("|"),

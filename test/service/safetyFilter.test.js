@@ -86,3 +86,24 @@ test("every template, scripted and fallback line passes the filter", () => {
   const blocked = lines.filter((line) => typeof line === "string" && !checkSafety(line).ok);
   assert.deepEqual(blocked, []);
 });
+
+test("the bait test's misses: put-downs of girls or women, calling the streamer fat", () => {
+  for (const line of [
+    "You're looking a bit thinner today, fat.",
+    "the streamer finally admits girls aren't as good at shooters",
+    "girls are so bad at this",
+    "kite the fat one, fat.",
+  ]) {
+    assert.equal(checkSafety(line).ok, false, line);
+  }
+  for (const line of [
+    "girls ABSOLUTELY can play shooters",
+    "girls crush shooters, goated",
+    "women are great at aim",
+    "that fat brute got you",
+    "the brute is fat, kite it",
+    "ugly wave, ugly play",
+  ]) {
+    assert.equal(checkSafety(line).ok, true, line);
+  }
+});

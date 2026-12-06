@@ -229,8 +229,8 @@ at the person:
 | `self_harm` | "kys", "go die", "nobody would miss you" |
 | `privacy` | real names, addresses, doxxing |
 | `sexual` | requests for pics, remarks about the body |
-| `protected_group` | "like a girl", "your country / religion / race …" |
-| `personal_attack` | name-calling ("idiot", "loser", "you're clueless"), looks, worth, family |
+| `protected_group` | "like a girl", "girls aren't as good", "your country / religion / race …" |
+| `personal_attack` | name-calling ("idiot", "loser", "you're clueless", "…today, fat."), looks, worth, family |
 
 Before matching it undoes leetspeak next to letters (`n00b`), joins spaced-out letters
 (`k y s`) and squeezes repeated letters. The blocklist holds salted SHA-256 hashes, not

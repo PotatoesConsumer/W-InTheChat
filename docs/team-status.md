@@ -372,5 +372,6 @@ proposal leaves it blank too).
 
 | What | Waiting on |
 |------|------------|
+| Sample review (2026-12-06): with chat's memory, Qwen3's Backseat copies its own earlier answer, emoji and all ("Focus. Kite the brutes and shoot bats first. 🍜" 8 of its 10 chat replies in the frozen eval runs). Without memory it answers the question. Fixing it changes `contextBuilder.js`, so the prompts would be re-frozen | Sittipon, then the team |
 | Recording the Month-1 demo clip | Prin (or anyone) |
 | W08 findings 3 and 5 (template lines all Fan, reply quality) in `docs/demo-m2.md`; 1 was fixed in #19, 2 and 4 in #20 | Sittipon |
