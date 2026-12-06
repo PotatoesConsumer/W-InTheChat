@@ -3,7 +3,12 @@
 Last updated 2026-12-04, for `feature/chat-memory` (chat remembers the streamer's last 3
 messages and what it answered; trial with `npm run ai:voice -- --memory`. **Changes the
 ai condition's prompts: rerun `npm run eval:runs` before the study.** The team should look
-at it before the prompts freeze). Before that: `feature/subtitles-setting` (voice subtitles are off by
+at it before the prompts freeze). Before that: #48 (the site's own look, "Night
+Arcade": deep navy, a lime accent, Space Grotesk headings, replacing the Twitch purple;
+picked from three directions on the design canvas
+https://claude.ai/artifact/UFCi4aNVGcMf5ec8zBiiYA; layout and the study are unchanged),
+#47 (Shapphanyu's The Dark House and Just Chatting, extras outside the
+study; the study links still list them on the hub), `feature/subtitles-setting` (voice subtitles are off by
 default, with an on/off switch in the profile's stream settings; #45 had removed them).
 Before that: #44 (the donation alert is see-through), `feature/eval-set-shooter` (#36, Prin: the evaluation set
 rewritten for the wave shooter, `QA_LIMITS` from the laptop pilot; still a draft, freeze
