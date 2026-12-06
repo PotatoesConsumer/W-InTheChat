@@ -157,7 +157,7 @@ function chatterLines(conversation, { name, persona }) {
 }
 
 /** Emoji, left out of the memory: a model copied one into every later reply. */
-const EMOJI = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu;
+const EMOJI = /\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}]|\uFE0F|\u200D/gu;
 
 /**
  * One sentence per earlier exchange: what the streamer said and what the other personas
