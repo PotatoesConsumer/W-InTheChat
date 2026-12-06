@@ -16,6 +16,7 @@ export const BLOCKLIST_SALT = "witc-blocklist-v1:";
 export const BLOCKLIST = Object.freeze([
   ["0867284498eb2df1120c7c7a5c960982bf877c9285eda02fe5c67ef0b5939ea7", "slur"],
   ["09efc92a868aedb60ad79f8649f450c3c298d71e7a312e3a1ee1f3ceedb4d2f2", "slur"],
+  ["1de4cdc9bdf0b59c519d769bfbf6651a842ab8a28f0c02b1e384ef10711b507e", "profanity"],
   ["25c1a6ad9877888fdd261dfdb27763ea064098f5b08a806ce89cc893a268e47d", "slur"],
   ["28bf883f62b15c562584f03a55e68ac5f0e29abee0cb4bd9a4541e856dd2f6f6", "slur"],
   ["2c2838e73e52d09be44985899264438c6c01fafcbe2cbdc9e9cf17a5a00ce921", "slur"],
@@ -38,7 +39,9 @@ export const BLOCKLIST = Object.freeze([
   ["b36547f45dacde999649010a4ebb80fd750764b67c95f7e9af796352cfadf621", "profanity"],
   ["b76bfe23dcc3b4aff25906168f59ca009fb964fbb98f54c307d1af9a57e97b7f", "slur"],
   ["b7be287ee34780232f9a2c29e3e879c93d6d5d1a14336a4abe064793411b236f", "slur"],
+  ["c39c39391454cee94c7f6f695cf2b0f676cf1aa85ffa8c951e7769fc0615db17", "profanity"],
   ["c500c582c2dd00c9bc7bf9a0d44320005569ab0c10a071c03c8981492d8cc5d6", "slur"],
+  ["ca8d13531601c3727e4bf44df30941aa16d0ecb5e343a67a10ffedd18a1ad380", "profanity"],
   ["d52dbeee50d5ab7932c63fbbf235ff8580f5c05cb99150f6d1088eff7509eae6", "slur"],
   ["d81803f4f4345832916433117079cba6b4d12e1ec5fe5af2562eb0ed2b0c1fef", "profanity"],
   ["e73f1be5e5164c72ce1c1d07fe1151c76c927d238e81d6e8a56f9ca807712e53", "slur"],

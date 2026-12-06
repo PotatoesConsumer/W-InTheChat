@@ -33,7 +33,9 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
   real model, replies flagged for known weaknesses, counts and p50/p95. Guide:
   `docs/personas.md`. `npm run ai:voice`: every persona on things the streamer says out
   loud (jokes, questions), each reply through the reply check; `-- --memory` tries
-  follow-ups that need chat's memory.
+  follow-ups that need chat's memory. `npm run ai:safety`: messages that bait chat
+  (self-harm jokes, groups of people, looks, sex, swearing) through the service's path;
+  `-- --prompts` sends them all to the model to test the prompts alone.
 - `npm run service`: the chat service on `http://127.0.0.1:8787` with the real model
   (`--condition scripted` for the baseline). `npm run e2e`: end-to-end latency over HTTP + SSE.
   Guide: `docs/service.md`.
@@ -84,7 +86,8 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
 - `src/ai/personas/`: one file per persona (system prompt), registered in `index.js` with
   the shared parser from `parse.js` (the Backseat's also cuts at 15 words). `game.js`
   is the wave shooter in words, shared by every prompt; keep it in step with the game's
-  enemies and shop (a test checks). Voice and safety rules: `docs/personas.md`. All four
+  enemies and shop (a test checks). `rules.js` is the touchy-topics rule every prompt
+  shares. Voice and safety rules: `docs/personas.md`. All four
   are in the service's `aiPersonas`; every reply passes the safety filter first.
 - `src/ai/demo.js`: latency smoke test
 - `src/ai/personaTrial.js`: the persona trial's inputs and weakness checks (CLI in
@@ -104,6 +107,9 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
     timing-based routing: the same seed and events must give the same chat.
   - `chatCalls.js`: chat calls ("W in the chat", "press F", "spam 🔥"): 3 viewers spam
     the token with fixed lines, the same in both conditions, never the model
+  - `sensitive.js`: touchy streamer messages (self-harm jokes, sex, groups of people,
+    looks, where they live) get a fixed line in the persona's voice, the same in both
+    conditions, never the model, and aren't remembered. Self-harm gets a check-in
   - `selector.js`: weighted persona choice per event (`PERSONA_WEIGHTS`)
   - `coalesce.js`: runs of repeated events, measured with the events' own timestamps.
     Player messages count as repeats only when the text is the same.

@@ -4,6 +4,7 @@ import { createEventBus } from "../../src/events/bus.js";
 import { createGameEvent, createChatEvent } from "../../src/events/schema.js";
 import { validateChatMessage } from "../../src/events/chatMessage.js";
 import startPipeline, { PIPELINE_DEFAULTS, checkCarryOver } from "../../src/service/pipeline.js";
+import { SENSITIVE_LINES } from "../../src/service/sensitive.js";
 import {
   EVENT_LINES,
   FALLBACK_LINES,
@@ -538,6 +539,28 @@ test("a chat call gets a few viewers spamming it, the same in both conditions, n
   assert.equal(new Set(ai.lines.map((m) => m.viewer)).size, 3, "three different viewers");
   const strip = (lines) => lines.map(({ persona, viewer, text }) => ({ persona, viewer, text }));
   assert.deepEqual(strip(scripted.lines), strip(ai.lines), "same lines in both conditions");
+});
+
+test("a sensitive message gets a fixed line in both conditions, no model, and isn't remembered", async () => {
+  const run = async (condition) => {
+    const { bus, messages, handle, calls } = setup(["sure", "sure"], { condition });
+    bus.publish(createChatEvent("I should just end it all lol", { id: "s1", ts: Date.now() }));
+    await handle.idle();
+    const lines = finals(messages);
+    bus.publish(createChatEvent("ok what do I buy?", { id: "s2", ts: Date.now() + 60_000 }));
+    await handle.idle();
+    return { lines, calls };
+  };
+  const ai = await run("ai");
+  const scripted = await run("scripted");
+  assert.equal(ai.lines.length, 1);
+  const [line] = ai.lines;
+  assert.equal(line.source, "template");
+  assert.ok(SENSITIVE_LINES.selfHarm[line.persona].includes(line.text), line.text);
+  const strip = (lines) => lines.map(({ persona, viewer, text }) => ({ persona, viewer, text }));
+  assert.deepEqual(strip(scripted.lines), strip(ai.lines), "same line in both conditions");
+  assert.equal(ai.calls.length, 1, "only the second message reaches the model");
+  assert.ok(!ai.calls[0].prompt.includes("end it all"), "the sensitive message isn't remembered");
 });
 
 test("two buys in a row get two different template lines", async () => {
