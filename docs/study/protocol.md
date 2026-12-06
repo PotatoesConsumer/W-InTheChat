@@ -18,8 +18,10 @@ first** (W09) with 2 people, fix what it finds, then run the 15–20 participant
 
 - [ ] **Merge everything first.** The study panel must stay hidden at startup (fixed in
       #26): check that the AI chat / Scripted chat panel doesn't show until F2 is pressed.
-- [ ] **Freeze the evaluation event set** (`docs/evaluation.md`, "Versioning") before
-      the pilot, and note its sha256.
+- [x] **Freeze the evaluation event set** (`docs/evaluation.md`, "Versioning") before
+      the pilot, and note its sha256. Done 2026-12-06: `6f55d4a7…7693f27`.
+- [x] **Freeze the prompts.** Done 2026-12-06 at commit `4111786` with
+      `qwen3:4b-instruct-2507-q4_K_M` (`docs/setup.md`, "Prompt versions").
 - [ ] Note the prompt version: `git rev-parse --short HEAD` on the study laptop. Don't
       change the code between participants. If you must, start a new version and say
       so in the report. Every session log records it too (`version` in its first line).
