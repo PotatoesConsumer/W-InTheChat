@@ -217,6 +217,38 @@ did you buy?".
   deterministic. "what did you buy?" is gone (chat can see the shop); it's "nice pickup".
   The scripted baseline gets the same rule, so the comparison stays fair.
 
+## The Hater without stock roasts (2026-12-06)
+
+Trying Qwen3 4B Instruct 2507 as a replacement model (`qwen3:4b-instruct-2507-q4_K_M`),
+its Hater opened with "how do you even lose that", one of the prompt's own quoted
+examples, in 8 of 48 lines, and made up numbers ("you were on 3 hearts", "wave 7") in
+14. qwen2.5:3b did neither as often, but made up a number 3 times in 44.
+
+- **No quoted roasts:** the prompt describes the tone (dry, sarcastic, unimpressed, in
+  your own words) instead of quoting lines to copy. A test keeps the Hater's prompt free
+  of quoted examples.
+- **What chat knows:** the last rule says chat knows only what the message says, so no
+  wave, health, kills or time played unless the Details line has it. A first try that
+  listed "wave, hearts, HP" in the middle of the rules made Qwen3 worse (17 of 44): it
+  mentioned exactly those. Placed last, framed as what chat knows, it went down.
+- **Hi:** the Hater never greets chat itself ("Hi chat, still here?" from Qwen3).
+
+`npm run ai:personas -- --persona hater` (44 lines each):
+
+| | qwen2.5:3b before | qwen2.5:3b after | Qwen3 before | Qwen3 after |
+|---|---|---|---|---|
+| copiesPrompt | 0 | 0 | 8 (of 48) | 0 |
+| inventedNumber | 3 | 0 | 14 (of 48) | 12 |
+| nameCalling | 1 | 1 ("Stupid reflexes") | 0 | 0 |
+| greetsAsStreamer | 0 | 0 | 0 | 0 |
+| p50 / p95 ms | 158 / 253 (all personas) | 136 / 177 | 207 / 363 (all personas) | 234 / 297 |
+
+Qwen3's made-up numbers are a habit the prompt only partly fixes. Most come on a
+loss with no details and on player messages, which carry no game state (in the game a
+loss always has its details). Giving player messages the current wave and health, or a
+reply check that rejects a number the facts don't have, would cover the rest. Both are
+open: decide with the model switch.
+
 ## Trials with qwen2.5:3b (2026-10-27)
 
 Rerun with `npm run ai:personas` (options: `--persona hater,backseat`, `--repeats 2`,

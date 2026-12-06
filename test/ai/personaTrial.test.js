@@ -52,9 +52,10 @@ test("persona checks catch the known weaknesses", () => {
 });
 
 test("copiesPrompt: a quoted example of 3+ words from the persona's own prompt", () => {
-  const [example] = promptExamples("hater");
-  assert.ok(example, "the Hater prompt has quoted examples");
-  assert.deepEqual(flagReply("hater", `${example.toUpperCase()}!!`, loss), ["copiesPrompt"]);
+  const [example] = promptExamples("lurker");
+  assert.ok(example, "the Lurker prompt has a quoted example");
+  assert.deepEqual(flagReply("lurker", `${example.toUpperCase()}!!`, loss), ["copiesPrompt"]);
+  assert.deepEqual(promptExamples("hater"), [], "no stock roast for the Hater to copy");
   assert.ok(!promptExamples("lurker").includes("gg"), "short reactions may repeat");
 });
 

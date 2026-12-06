@@ -346,6 +346,7 @@ proposal leaves it blank too).
 | W10 | Done (#29): every prompt describes the shooter (`GAME_CONTEXT`), the Fan answers questions, the Backseat names real actions and is cut at 15 words; the trial's before/after is in `docs/personas.md`. Idle GPU: accepted ~500 ms (decision below). If Prin's pilot with people turns up new problems, do one more pass before the sessions, then freeze the prompts |
 | W11 | Built (#28): `npm run study:analyze`. Run it after the sessions |
 | W12 | Done (#30): `docs/setup.md`, with the prompt versions table. Session logs now record the code version and model, and `study:analyze` prints the version per condition |
+| Hater prompt | Done (`fix/hater-prompt`, 2026-12-06): no quoted roasts to copy, chat knows no numbers the event doesn't give, never greets chat. Tried on qwen2.5:3b and Qwen3 4B Instruct (`docs/personas.md`). **Prompts changed**: rerun `npm run eval:runs` before the study. Qwen3 still makes up numbers on player messages; decide that with the model switch |
 
 ## Waiting on someone
 

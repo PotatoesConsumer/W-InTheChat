@@ -100,6 +100,7 @@ means the prompts had uncommitted edits: don't use those runs in the report.
 | Wave shooter | 2026-11-11 | Every prompt describes the shooter; the Fan answers questions; the Backseat names real actions and is cut at 15 words (#29) | `docs/personas.md`, "Prompt pass for the wave shooter" |
 | Chat slang | 2026-11-11 | The Fan talks like today's chat (W, GG, clutch, sheesh); the Hater calls a death an L; chat calls ("W in the chat") are fixed lines, not prompts | `docs/personas.md`, "Modern chat slang" |
 | Voice and jokes | 2026-11-12 | Every prompt says the streamer may type or say something; each persona plays along with a joke in its own voice | `docs/personas.md`, "Voice input" (`npm run ai:voice`) |
+| Hater without stock roasts | 2026-12-06 | The Hater's prompt quotes no roasts to copy, says chat knows no numbers the event doesn't give, and never greets chat | `docs/personas.md`, "The Hater without stock roasts" |
 
 Freeze the prompts before the participant sessions (`docs/study/protocol.md`). After
 that, a change is a new version, reported apart.
