@@ -4,7 +4,10 @@
 Technology, King Mongkut's University of Technology Thonburi, Semester 1/2026.
 
 Sittipon Pimparat (67130500867), Shapphanyu Phaniphat (67130500866), Prin Phakanon
-(67130500845).
+(67130500845). Advisor: Dr. Jonathan Hoyin Chan.
+
+The submitted Word version is built from this text (`course/tools/build-report.js`, kept
+outside the repository with the course files).
 
 > **Status: draft (2026-12-07).** Sections 1–4 and 6 describe the finished system.
 > Section 5's measured parts are filled; the participant study's results are marked
@@ -242,11 +245,15 @@ The main ones, all listed with reasons in the appendix:
 - Extras outside the study: idle chatter between viewers, a home page and profile, voice
   input, the camera, and two more games (The Dark House, a 3D horror game, and Just
   Chatting, a base to build), none shown on the study's links.
-- **[If the study machine isn't the RTX 4050 laptop: the study ran on ...]**
+- Qwen3 was measured, and the study ran, on a desktop (RTX 3060 12 GB, Ryzen 5 5500, 16 GB
+  RAM) instead of the proposal's RTX 4050 laptop: the game runs on the player's own
+  machine, and every session used the same one.
 
 ## 7. Limitations
 
-One machine, one model and English only; a small exploratory study (**[n]** volunteers);
+One machine, one model and English only; Qwen3 not measured on the RTX 4050 laptop; a
+small exploratory study (**[n]** volunteers, all friends of the team who play games, who
+may have rated the project kindly);
 5-minute sessions, so long-session repetition isn't measured; ratings use the fixed event
 set rather than the participants' own sessions; participants might guess which condition
 was AI; the model still sometimes invents game numbers; the safety filter's patterns are
@@ -258,7 +265,7 @@ English and miss what's said indirectly. Details: appendix, section 9.
 relevance over the scripted baseline, without unacceptable latency or unsafe output? Say
 plainly if the result is null or mixed.]**
 
-What we would do next: **[decide as a team]**.
+This is the final submission: the project ends here, so the report lists no future work.
 
 ## References
 

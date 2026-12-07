@@ -48,7 +48,7 @@ Win+Alt+G), then keep these notes for any live questions.
 | The home, profile and Go live pages aren't in the proposal. Isn't the profile an "analytics screen", which you put out of scope? | They're extras for the demo, listed in the report's deviations. The profile is a short summary kept in the browser (no charts, nothing about the model), and the study never shows them: `?session=` links go straight to the stream, always live, with no name or history | `docs/report/evaluation-report.md`, "Deviations" |
 | Does the player's name change what the model sees? | Only the name, which `docs/events.md` allows, checked so it can't carry instructions. The study sends none, so both conditions' prompts are unchanged | `src/ai/contextBuilder.js` (`STREAMER_NAME`), `docs/service.md` |
 | Your study is small. What can you claim? | It's exploratory: paired differences with n, not a general claim about all players | `docs/report/evaluation-report.md` |
-| What would you do next? | **[decide as a team]** | |
+| What would you do next? | Nothing planned: this is the final submission. Directions we'd point to: Thai chat and a Thai filter, longer sessions, fewer made-up numbers | `docs/report/evaluation-report.md`, "Limitations" |
 
 ## Before the day
 
