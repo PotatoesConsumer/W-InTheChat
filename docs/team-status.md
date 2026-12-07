@@ -1,6 +1,10 @@
 # Team status and handoff
 
-Last updated 2026-12-08, for `fix/study-hide-latency`: **the 2-person pilot ran on
+Last updated 2026-12-08, for `docs/study-results`: **the study is the 2-person pilot**
+(T01, T02, friends of the team), counted as the study for the deadline; no participant
+sessions will run. The 96-line rating sheet was rated by an AI model (Claude), with no
+independent raters in time. Its results are in the report, with its problems stated plainly
+(`docs/report/evaluation-report.md`, sections 7–8). Before that: `fix/study-hide-latency`: **the 2-person pilot ran on
 2026-12-07** (`docs/study/protocol.md`, "The pilot"): AI replies 457 / 657 ms, no
 failures. Its fixes: study links hide the top bar's reply latency (it gave the condition
 away), and the protocol says to close other game tabs, restart after a death at once and
@@ -169,6 +173,8 @@ Don't change these without talking to the team first. The reasons are in the lin
 
 | Decision | Why | Details |
 |----------|-----|---------|
+| One rater for the blind rating: an AI model (Claude), without the key, decided 2026-12-08 | No outside raters in time. The report says it isn't independent: relevance is a direction, persona accuracy an upper bound | `docs/report/evaluation-report.md`, section 5 |
+| The study is the 2-person pilot (T01, T02), decided 2026-12-08; no further sessions | The final submission's deadline. The report says it's the pilot, with its problems, and makes no statistical claim | `docs/report/evaluation-report.md`, sections 7–9 |
 | The model is `qwen3:4b-instruct-2507-q4_K_M` (Qwen3 4B Instruct 2507), decided 2026-12-06 | The non-thinking build has no thinking step (why Qwen3 was ruled out before); ~500 ms replies; reads more like chat and uses the memory better than `qwen2.5:3b`. It makes up numbers more often (9 of 48 eval-set replies vs 1) | `CLAUDE.md`, `docs/personas.md` |
 | The optional camera may load MediaPipe from a CDN (pinned), and stays off in the study | It's free (Apache 2.0) and loads only when the player turns the camera on | `docs/team-status.md`, W11 |
 | A second game: The Dark House and Just Chatting (#47), extras outside the study; study links show only Wave Survival | 2 of 3 W10 pilot players asked for one; the study measures one game | `docs/team-status.md`, #47 |

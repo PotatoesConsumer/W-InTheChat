@@ -136,6 +136,10 @@ part of the results. After the pilot, note:
 
 Fix what it finds, then run the participant sessions.
 
+**Counted as the study** (team decision, 2026-12-08): no participant sessions ran after
+the pilot, so T01 and T02 are the study's participants, analysed with
+`npm run study:analyze -- --include-pilot`. The report states the problems below.
+
 **Done 2026-12-07** on the study machine (notes and tables in `study-logs/`, not
 committed):
 

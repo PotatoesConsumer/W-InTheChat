@@ -9,12 +9,9 @@ Sittipon Pimparat (67130500867), Shapphanyu Phaniphat (67130500866), Prin Phakan
 The submitted Word version is built from this text (`course/tools/build-report.js`, kept
 outside the repository with the course files).
 
-> **Status: draft (2026-12-07).** Sections 1–4 and 6 describe the finished system.
-> Section 5's measured parts are filled; the participant study's results are marked
-> **[results]** and come from `npm run study:analyze` (`docs/study/protocol.md`, "After
-> the sessions"). The full evaluation, with every table, is
+> **Status: final (2026-12-08).** The full evaluation, with every table, is
 > [`evaluation-report.md`](evaluation-report.md), which this report includes as its
-> appendix. Don't describe a null or mixed result as a success.
+> appendix.
 
 ## Abstract
 
@@ -29,8 +26,12 @@ one generation at a time, and shows a reply only after a reply check and a safet
 pass it, with a safe line in its place if it fails or is late. With Qwen3 4B Instruct
 through Ollama, a reply reaches the chat in about half a second (541 / 627 ms p50 / p95 on
 the frozen event set). We compared AI chat with a scripted baseline that uses the same
-game, events, interface and persona selector: **[results: one sentence each on relevance,
-persona identification, engagement and safety, with n]**.
+game, events, interface and persona selector. One rater, an AI model that helped build
+the project, scored AI lines more relevant (3.75 against 2.96 of 5) and named the
+persona of 96% of AI lines and 94% of scripted ones. Two participants, friends of the
+team, both preferred the AI chat. No reply failed or was filtered. The study is too
+small to show that AI chat is more relevant or engaging, but every result points that
+way.
 
 ## 1. Introduction
 
@@ -222,15 +223,24 @@ In brief:
 - **Performance:** in the full game in Chrome, a model reply reached the chat in 507 /
   721 ms p50 / p95 with qwen2.5:3b on the RTX 4050 laptop (W09), with no timeouts and 2.2
   of 6 GB GPU memory. With Qwen3 on the frozen prompts and event set: 541 / 627 ms, 48 of
-  48 AI replies, no fallbacks. During the sessions: **[results]**.
+  48 AI replies, no fallbacks. During the sessions: 457 / 657 ms (13 model replies), no
+  timeouts or fallbacks, peak GPU memory 6.0 of 12 GB.
 - **Safety:** the filter passes all 15 block and 20 allow cases of the frozen safety set.
   In a bait test, touchy messages answered by fixed lines left no harmful model reply.
-  During the sessions: **[results: filtered replies and failures per condition]**.
-- **Relevance and persona identification** (blind raters on the frozen event set, 96
-  lines): **[results]**.
-- **Variety** (repeat rate and distinct-2 per session): **[results]**.
-- **Engagement** (**[n]** participants, both conditions, counterbalanced, 1–5 items):
-  **[results]**.
+  During the sessions: nothing filtered and nothing failed in either condition.
+- **Relevance and persona identification** (96 lines from the frozen event set, one
+  rater: an AI model, Claude, that helped build the project, without the key): AI lines
+  3.75 against 2.96 for scripted (difference 0.79, interval 0.27 to 1.31); persona named
+  correctly for 95.8% of AI lines and 93.8% of scripted ones, against 25% by chance. Not
+  independent, so a direction rather than a finding.
+- **Variety** (repeat rate and distinct-2 per session): AI chat repeated less (repeat
+  rate 16.2% against 49.1%, distinct-2 0.918 against 0.643), but its sessions were much
+  shorter (2.4 minutes of play against 7.4), which favours it.
+- **Engagement** (2 participants, friends of the team, both conditions, counterbalanced,
+  1–5 items): both rated the AI chat higher or the same on every item and both preferred
+  it; mean relevance 4.50 against 2.50, immersion 4.00 against 3.50 (exact Wilcoxon
+  p = 1.000). Two people's opinions, not evidence: the two sessions were the protocol's
+  pilot, and one AI half was played for about 10 seconds on the wrong page.
 
 ## 6. Deviations from the proposal
 
@@ -245,6 +255,9 @@ The main ones, all listed with reasons in the appendix:
 - Extras outside the study: idle chatter between viewers, a home page and profile, voice
   input, the camera, and two more games (The Dark House, a 3D horror game, and Just
   Chatting, a base to build), none shown on the study's links.
+- One rater, an AI model, instead of 2–3 people from outside the team.
+- The study is the protocol's 2-person pilot, counted as the study on 2026-12-08 for the
+  deadline, instead of 15–20 participants; no further sessions were run.
 - Qwen3 was measured, and the study ran, on a desktop (RTX 3060 12 GB, Ryzen 5 5500, 16 GB
   RAM) instead of the proposal's RTX 4050 laptop: the game runs on the player's own
   machine, and every session used the same one.
@@ -252,18 +265,25 @@ The main ones, all listed with reasons in the appendix:
 ## 7. Limitations
 
 One machine, one model and English only; Qwen3 not measured on the RTX 4050 laptop; a
-small exploratory study (**[n]** volunteers, all friends of the team who play games, who
-may have rated the project kindly);
+very small study (2 participants, both friends of the team who play games, who may have
+rated the project kindly; they were the protocol's pilot, with an AI half played on the
+wrong page and 2.4 minutes of AI play in all);
+one rater, an AI model that helped build the project, so the ratings aren't independent;
 5-minute sessions, so long-session repetition isn't measured; ratings use the fixed event
-set rather than the participants' own sessions; participants might guess which condition
-was AI; the model still sometimes invents game numbers; the safety filter's patterns are
+set rather than the participants' own sessions; participants could guess which condition
+was AI (the latency showed in the top bar during the sessions); the model still sometimes invents game numbers; the safety filter's patterns are
 English and miss what's said indirectly. Details: appendix, section 9.
 
 ## 8. Conclusion
 
-**[Answer the primary question: does AI chat improve perceived engagement and contextual
-relevance over the scripted baseline, without unacceptable latency or unsafe output? Say
-plainly if the result is null or mixed.]**
+We asked whether AI chat from a small local model improves perceived engagement and
+contextual relevance over a scripted baseline, without unacceptable latency or unsafe
+output. On latency and safety, yes: replies arrive in about half a second with no
+failures, and the filter passes the frozen safety set, though touchy topics need fixed
+lines. On relevance, our one rating, by an AI model rather than a person, put AI lines
+0.79 points higher out of 5. On engagement, our two participants both preferred the AI
+chat. Every result points the same way, but the study is too small and too weak to show
+it: two friends of the team in a pilot with problems, and one rater who isn't independent.
 
 This is the final submission: the project ends here, so the report lists no future work.
 
