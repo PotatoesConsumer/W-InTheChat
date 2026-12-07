@@ -23,11 +23,10 @@ first** (W09) with 2 people, fix what it finds, then run the 15–20 participant
 - [x] **Freeze the prompts.** Done 2026-12-06 at commit `2f0d204` (re-frozen after the
       sample review; the first freeze was `4111786`) with
       `qwen3:4b-instruct-2507-q4_K_M` (`docs/setup.md`, "Prompt versions").
-- [ ] **Pick the study machine** and use it for every session: any machine with an
-      NVIDIA GPU that runs the game locally (the proposal's RTX 4050 laptop, or another).
-      Write its GPU and VRAM, CPU, RAM, OS and Ollama version into the report
-      (`docs/report/evaluation-report.md`, section 2), and run
-      `npm run regression -- --model` on it once.
+- [x] **Pick the study machine** and use it for every session. Picked 2026-12-07: the
+      desktop with an RTX 3060 12 GB, Ryzen 5 5500, 16 GB RAM, Ollama 0.40.21
+      (`docs/report/evaluation-report.md`, section 2).
+- [ ] Run `npm run regression -- --model` on it once before the pilot.
 - [ ] Note the prompt version: `git rev-parse --short HEAD` on the study machine. Don't
       change the code between participants. If you must, start a new version and say
       so in the report. Every session log records it too (`version` in its first line).

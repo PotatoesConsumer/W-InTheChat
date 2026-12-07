@@ -18,7 +18,7 @@ and to say whether the AI condition used local generation or the API fallback.
 | `qwen2.5:3b` as the local model | Qwen3 4B Instruct 2507 (`qwen3:4b-instruct-2507-q4_K_M`), the non-thinking build | Picked by the team on 2026-12-06 after trials of qwen2.5:3b, Qwen3 4B Instruct and Gemma 3 4B: Qwen3 read more like chat, used the stream's memory more reliably, and stayed within budget (eval set: 498 / 635 ms p50 / p95 vs 457 / 603 for qwen2.5). It also has the more open licence (Apache 2.0). It makes up game numbers more often, which the prompts only partly fix (`docs/personas.md`) |
 | Hosted language-model API as a contingency if local is too slow | Not built | Local generation stayed well inside the 3 s budget (507 / 721 ms p50 / p95 in the full game), so the condition for the fallback never arose. All results are local |
 | Chat reacts to game events and the player's messages | After 20-40 s with nothing happening, viewers talk among themselves (2-5 lines; the model in ai, fixed lines in scripted). Chat also remembers the last stream's first exchanges | Real chat doesn't go silent between big moments. **Off in the study:** the study's links never send the `quiet` event or the last stream's memory, and the evaluation set leaves `quiet` out (optional) |
-| Measured performance on an RTX 4050 laptop with 6 GB VRAM | The W08–W09 measurements ran there (with qwen2.5:3b). The study ran on **[fill in the study machine]** | The game runs locally on the player's own machine; **[keep this row only if the study machine isn't the RTX 4050 laptop]** |
+| Measured performance on an RTX 4050 laptop with 6 GB VRAM | The W08–W09 measurements ran there (with qwen2.5:3b). The Qwen3 measurements and the study ran on a desktop with an RTX 3060 12 GB | The game is meant to run on the player's own machine, and every session used the same desktop. Qwen3's latency on the RTX 4050 laptop wasn't measured |
 | A typed player message may trigger one response from a selected persona | A touchy message (a self-harm joke, sex, a group of people, looks, where the player lives) gets a fixed line from the selected persona in both conditions, never the model | In a bait test both models joked about self-harm, named a "worst country" and told religion jokes, and the output filter can't catch these without blocking ordinary words. Fixed lines in both conditions keep it out of the comparison, and the rating sheet leaves them out |
 | A typed player message may trigger one response from a selected persona | A chat call ("W in the chat", "press F") gets 3 fixed lines from 3 viewers, the same in both conditions | That's how stream chat answers a call. Fixed lines in both conditions keep it out of the comparison, and the rating sheet leaves them out |
 | Voice input optional (Chrome Web Speech) | Built (opt-in; the consent prompt says Chrome may send the audio to Google; only the recognized text is used, sent to chat and shown as subtitles if the player turns them on in the profile as a "said on stream" message), **off in the study** (the `?session=` links hide it) | It's an extension, not part of the comparison. The prompts' joke rules came with it; the study's prompt version is the commit it runs, as for any prompt change |
@@ -49,16 +49,16 @@ and to say whether the AI condition used local generation or the API fallback.
 ## 2. Hardware and setup
 
 The game is meant to run locally on the player's own machine, so the study ran on one
-machine, the same for every session: **[fill in: GPU and VRAM, CPU, RAM, OS, on AC
-power; Ollama version; Chrome version]**, with `qwen3:4b-instruct-2507-q4_K_M`, Node 22.
+machine, the same for every session: a desktop PC: NVIDIA GeForce RTX 3060 12 GB, AMD Ryzen 5 5500, 16 GB RAM, Windows 11,
+Ollama 0.40.21, desktop Chrome, with `qwen3:4b-instruct-2507-q4_K_M`,
+Node 22.
 Setup steps: `docs/setup.md`. The NVIDIA power setting was left at its default
 (`docs/setup.md`, "Optional").
 
 The W08 pilot and W09 benchmark (section 3) ran on the proposal's laptop: RTX 4050 Laptop
 6 GB, Ryzen 7, 32 GB RAM, Windows 11, Ollama 0.40.13, with `qwen2.5:3b`, the model
-before the team switched to Qwen3 on 2026-12-06. The evaluation runs with Qwen3 ran on a
-desktop RTX 3060 12 GB. **[If the study machine isn't the RTX 4050 laptop, say so here
-and in the deviations table.]**
+before the team switched to Qwen3 on 2026-12-06. The evaluation runs with Qwen3 ran on the
+study's desktop. Qwen3's latency on the RTX 4050 laptop wasn't measured (deviations table).
 
 Reply limits, set from the W08 laptop pilot (`docs/pilot-w08.md`): reply timeout 3000 ms,
 32 tokens at most, one generation at a time, at most 4 chat lines a second. Repeated
@@ -155,7 +155,9 @@ sessions (the protocol's incident notes).]**
   participants or rated items; Wilson for persona accuracy). The persona accuracy
   interval treats each rater's answer as independent, so with several raters it's
   somewhat too narrow.
-- A small exploratory study: **[n]** participants, volunteers from **[where]**.
+- A small exploratory study: **[n]** participants, all volunteers from the team's friends
+  who play games and watch streams, who may have rated the project more kindly than
+  strangers would.
 - Sessions were 5 minutes per condition. Long-session effects (repetition fatigue) aren't
   measured.
 - The rating set comes from the fixed event set, not from the participants' own

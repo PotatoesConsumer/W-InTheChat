@@ -1,6 +1,9 @@
 # Team status and handoff
 
-Last updated 2026-12-07, for `docs/final-report`: **the final submission** (due 2026-12-15
+Last updated 2026-12-07, for `docs/report-details`: the study machine is the desktop with
+an RTX 3060 12 GB (Ryzen 5 5500, 16 GB RAM); participants are friends of the team who play
+games; the report has no future work (the final submission ends the project); advisor
+Dr. Jonathan Hoyin Chan. Before that: `docs/final-report`: **the final submission** (due 2026-12-15
 16:30, each of us submits): the final report, the code, a declaration of our own
 contributions, and a **recorded** final presentation, with the demo recorded inside it.
 The full report draft is `docs/report/final-report.md` (results left for the study). The
