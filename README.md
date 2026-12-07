@@ -24,7 +24,7 @@ Full setup, with versions, the optional NVIDIA setting and troubleshooting:
   ```bash
   ollama pull qwen3:4b-instruct-2507-q4_K_M
   ```
-  Model weights are not included in this repo (Qwen Research License).
+  Model weights are not included in this repo (Qwen3 4B Instruct 2507 is Apache 2.0).
 - Node.js >= 20
 - Google Chrome
 
@@ -97,3 +97,9 @@ The event schema is documented in [docs/events.md](docs/events.md). See
 - Sittipon Pimparat (67130500867)
 - Shapphanyu Phaniphat (67130500866)
 - Prin Phakanon (67130500845)
+
+## License
+
+[MIT](LICENSE). Not covered: the model, pulled separately through Ollama, and the
+libraries and fonts the pages load from CDNs (Three.js, MediaPipe, Google Fonts), each
+under its own license.
