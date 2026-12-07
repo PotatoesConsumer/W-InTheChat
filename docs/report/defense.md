@@ -47,12 +47,13 @@ Win+Alt+G), then keep these notes for any live questions.
 | What does the model get to see? | Only the event's facts or the player's message, the persona prompt and a one-paragraph game description. No files, no game state, no stats | `src/ai/contextBuilder.js`, `docs/events.md` |
 | The home, profile and Go live pages aren't in the proposal. Isn't the profile an "analytics screen", which you put out of scope? | They're extras for the demo, listed in the report's deviations. The profile is a short summary kept in the browser (no charts, nothing about the model), and the study never shows them: `?session=` links go straight to the stream, always live, with no name or history | `docs/report/evaluation-report.md`, "Deviations" |
 | Does the player's name change what the model sees? | Only the name, which `docs/events.md` allows, checked so it can't carry instructions. The study sends none, so both conditions' prompts are unchanged | `src/ai/contextBuilder.js` (`STREAMER_NAME`), `docs/service.md` |
-| Your study is small. What can you claim? | It's exploratory: paired differences with n, not a general claim about all players | `docs/report/evaluation-report.md` |
+| Your study is small. What can you claim? | Very little: 2 participants, friends of the team, in what was meant as the pilot (one AI half played on the wrong page). Both preferred the AI chat, but that's two opinions, not evidence. What we can claim is the measured part: ~0.5 s replies, no failures, the safety set passing | `docs/report/evaluation-report.md`, sections 7–10 |
+| Who rated the chat lines? | An AI model (Claude), the assistant we used to build the project, without the key: no outside raters in time. Not independent, so the relevance gap (3.75 vs 2.96) is a direction to confirm with people, and persona accuracy (96% / 94%) an upper bound | `docs/report/evaluation-report.md`, section 5 |
 | What would you do next? | Nothing planned: this is the final submission. Directions we'd point to: Thai chat and a Thai filter, longer sessions, fewer made-up numbers | `docs/report/evaluation-report.md`, "Limitations" |
 
 ## Before the day
 
-- [ ] `npm run regression -- --model` passes on the demo laptop
-- [ ] The report's **[results]** placeholders are all filled
+- [x] `npm run regression -- --model` passes on the demo machine (2026-12-07)
+- [x] The report's results placeholders are all filled (2026-12-08)
 - [ ] The whole demo runs once on the demo laptop that day, with the model warm
 - [ ] Each of us has rehearsed their part with a timer
