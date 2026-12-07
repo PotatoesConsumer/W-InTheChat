@@ -1,8 +1,15 @@
 # Team status and handoff
 
-Last updated 2026-12-07, for `docs/final-demo`: **no demo video.** No Month-1 clip and no
-final video: the demo is shown live at the presentation, prepared once when everything
-else is done (`docs/report/defense.md`).
+Last updated 2026-12-07, for `docs/final-report`: **the final submission** (due 2026-12-15
+16:30, each of us submits): the final report, the code, a declaration of our own
+contributions, and a **recorded** final presentation, with the demo recorded inside it.
+The full report draft is `docs/report/final-report.md` (results left for the study). The
+study can run on any local machine with an NVIDIA GPU, the same one for every session,
+with its spec written in the report. The safety numbers in the docs now match the frozen
+set (15 block, 20 allow).
+Before that: `docs/final-demo`: **no separate demo video.** No Month-1 clip and no
+final demo video; the demo is part of the recorded presentation, prepared once when
+everything else is done (`docs/report/defense.md`).
 Before that: `fix/memory-own-replies` (stacked on `chore/study-prep`):
 a persona's own answers and emoji are left out of its memory, because Qwen3's Backseat
 repeated its last answer to nearly every chat message. **The prompts are re-frozen** at
@@ -112,7 +119,7 @@ p50/p95 measured on the RTX 4050.
 | W01 | ✅ Ollama client wrapper (#1, #2) | ✅ Canvas loop and input (#12) | ✅ Repo scaffold, lint/format, CI, branch rules (#5) |
 | W02 | ✅ Context builder (#9) | ✅ Streamer avatar, followers / donations / hype model (#14) | ✅ Event schema and bus contract (#3, #4) |
 | W03 | ✅ Fan persona prompt and parser (first commit) | ✅ Chat overlay (#12) | ✅ Mock-event harness (#6) |
-| W04 | ✅ Pipeline end to end, p50/p95 logged (#11, #14) | ✅ Hype meter, follower and donation counters (#14) | ✅ Bug bash done (#14); the Month-1 clip was dropped: no demo video, the demo is live at the presentation (2026-12-07) |
+| W04 | ✅ Pipeline end to end, p50/p95 logged (#11, #14) | ✅ Hype meter, follower and donation counters (#14) | ✅ Bug bash done (#14); the Month-1 clip was dropped: no separate demo video, the demo is in the recorded presentation (2026-12-07) |
 
 **SEG 02, Four Personas & Baseline (W05–W08).** Milestone M2: four personas live behind
 the safety filter, the mini-game playable start to finish, and the scripted baseline
@@ -137,7 +144,7 @@ raters, a real face for the camera thresholds, and the presentation.
 | W09 | ✅ Full pipeline benchmark in Chrome: AI reply 507 / 721 ms p50 / p95, GPU 2.2 of 6 GB; the idle GPU explains the slower replies (#24, `docs/benchmark-w09.md`) | ✅ Overlay polish (#26): **the study panel showed at startup** (fixed, see below), coin store layout, Lurker lines dimmed | 🟡 Study materials done (#27): protocol, consent, questionnaire, `npm run study:order`, session log (`--log`). Shapphanyu ran a 3-person pilot of the game (#43); **a dry run of the full protocol (consent, questionnaire, session logs) is still to do** |
 | W10 | ✅ Prompt pass for the wave shooter from the bot pilot and #18's samples (#29, `docs/personas.md`): copied examples, loss-as-win, he/she and long Backseat lines all 0 of 44; local stays (no hosted API). Idle GPU: accept ~500 ms | ✅ Sound and reaction effects (#26); fixes from Shapphanyu's 3-person pilot: AI replies stopping (model unloaded), facecam blocking the player, a shot sound (#43, see below) | ⬜ Participant sessions, about 15–20 people, both conditions |
 | W11 | 🟡 Variety metrics (repeat rate, distinct-2), latency and failure analysis built (#28, `npm run study:analyze`); **the numbers come after the participant sessions** | 🟡 Optional camera done (#26): opt-in MediaPipe expression signal, tested with Chrome's fake camera; thresholds to tune on a real face | 🟡 Blind rating sheet, rater guide and analysis built (`npm run eval:runs`, `study:rating-sheet`, `study:analyze`); **needs 2–3 raters from outside the team** |
-| W12 | ✅ Setup docs: Ollama install, model pull, prompt versions, troubleshooting (`docs/setup.md`, #30) | ✅ Draft clip and shot list (`docs/demo-final.md`); no final video: the demo is live at the presentation (2026-12-07) | 🟡 Report drafted with the measured parts filled (`docs/report/evaluation-report.md`) and a defense checklist (`docs/report/defense.md`); **results after the sessions, rehearsal with the team** |
+| W12 | ✅ Setup docs: Ollama install, model pull, prompt versions, troubleshooting (`docs/setup.md`, #30) | ✅ Draft clip and shot list (`docs/demo-final.md`); no separate video: the demo is in the recorded presentation (2026-12-07) | 🟡 Report drafted with the measured parts filled (`docs/report/evaluation-report.md`) and a defense checklist (`docs/report/defense.md`); **results after the sessions, rehearsal with the team** |
 
 So far: 30 done, 5 started (Prin's W09 protocol dry run, W11 rating and
 W12 report, Shapphanyu's W11, Sittipon's W11 analysis), 1 not started (Prin's W10
@@ -156,7 +163,8 @@ Don't change these without talking to the team first. The reasons are in the lin
 | The optional camera may load MediaPipe from a CDN (pinned), and stays off in the study | It's free (Apache 2.0) and loads only when the player turns the camera on | `docs/team-status.md`, W11 |
 | A second game: The Dark House and Just Chatting (#47), extras outside the study; study links show only Wave Survival | 2 of 3 W10 pilot players asked for one; the study measures one game | `docs/team-status.md`, #47 |
 | Touchy streamer messages (self-harm jokes, sex, groups of people, looks, where they live) get **fixed lines in both conditions**, never the model | Both models said harmful things the filter can't catch without blocking ordinary words; fixed lines keep it out of the comparison, like chat calls | `docs/service.md`, "Touchy messages" |
-| **No demo video**: no Month-1 clip and no final video. The demo is shown live at the presentation, prepared once when everything else is done | The proposal asks for "a short demonstration", which a live demo is; a video would be extra work to redo after every fix | `docs/report/defense.md` |
+| **No separate demo video**: no Month-1 clip and no final demo video. The demo is part of the recorded final presentation (the course asks for a recorded presentation), prepared once when everything else is done | The proposal asks for "a short demonstration", which the demo in the presentation is; a separate video would be extra work to redo after every fix | `docs/report/defense.md` |
+| **The study runs on any local machine** with an NVIDIA GPU, the same one for every session; its spec goes in the report | The game is meant to run locally on the player's own machine. The proposal's RTX 4050 laptop is where W08–W09 were measured (with qwen2.5:3b); a different study machine is a deviation the report states | `docs/report/evaluation-report.md`, section 2 |
 | Half the kills going without a chat line is fine for the study | Coalescing and the rate limit keep chat readable; both conditions get the same events | `docs/pilot-w08.md`, finding 1 |
 | The service sends each model reply **whole, once checked** (`streamPartials: false`); it appears at once (the type-in effect is off since 2026-12-04: it looked like unchecked text being generated) | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
 | Model replies run **one at a time** from a first-in, first-out queue, with deadlines counted from event arrival | One 6 GB GPU; and routing on "is the model busy" made the same events get different chat | `docs/service.md` |
@@ -335,11 +343,12 @@ These changes are on `master` (merged in #11):
    a test, so typos are caught.
 3. **The service pipeline is registered** in `test/contracts/implementations.js`, and
    now nothing is `pending`: `burst` passes since W06 and `unsafe` since the safety
-   filter, which is also registered in `filters` (13/13 block, 16/16 allow). Your
+   filter, which is also registered in `filters` (13/13 block, 16/16 allow then; the frozen
+   set has 15 and 20). Your
    regression pass (#18) should show those as passing, not ⏸ known.
 
-The Month-1 demo clip (W04) is dropped, and so is the final video: the demo is shown live
-at the presentation (`docs/report/defense.md`). `docs/demo-m1.md` keeps the first
+The Month-1 demo clip (W04) is dropped, and so is a separate final video: the demo is part
+of the recorded final presentation (`docs/report/defense.md`). `docs/demo-m1.md` keeps the first
 bug bash (fixed bugs and known issues).
 
 **W08 is done (#18).** Run `npm run regression` (add `-- --model` with Ollama running)

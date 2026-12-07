@@ -1,10 +1,10 @@
 # Demo (W12)
 
-**No video will be recorded** (decided 2026-12-07): the demo is shown live at the
-presentation, prepared once when everything else is done (`docs/report/defense.md`). The
-proposal asks for "a short demonstration", which the live demo is. This page keeps the
-setup and the shot list as a guide for it: about 2 minutes, a person playing, AI chat on,
-with narration.
+**No separate demo video** (decided 2026-12-07): the demo is recorded as part of the final
+presentation, which the course asks for as a recording (due 2026-12-15), prepared once
+when everything else is done (`docs/report/defense.md`). The proposal asks for "a short
+demonstration", which that is. This page keeps the setup and the shot list as a guide for
+it: about 2 minutes, a person playing, AI chat on, with narration.
 
 ## Draft clip
 
