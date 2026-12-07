@@ -4,6 +4,7 @@
   "description": "A web-based streamer simulator with a real-time, AI-powered audience.",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "node scripts/serve.js",
     "ai:demo": "node src/ai/demo.js",
