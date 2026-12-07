@@ -26,7 +26,8 @@ first** (W09) with 2 people, fix what it finds, then run the 15–20 participant
 - [x] **Pick the study machine** and use it for every session. Picked 2026-12-07: the
       desktop with an RTX 3060 12 GB, Ryzen 5 5500, 16 GB RAM, Ollama 0.40.21
       (`docs/report/evaluation-report.md`, section 2).
-- [ ] Run `npm run regression -- --model` on it once before the pilot.
+- [x] Run `npm run regression -- --model` on it once before the pilot. Done 2026-12-07: no
+      regressions, real model 16/16 checks, p95 622 ms (`docs/regression/2026-12-07.md`).
 - [ ] Note the prompt version: `git rev-parse --short HEAD` on the study machine. Don't
       change the code between participants. If you must, start a new version and say
       so in the report. Every session log records it too (`version` in its first line).
