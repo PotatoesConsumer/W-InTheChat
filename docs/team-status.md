@@ -1,7 +1,8 @@
 # Team status and handoff
 
-Last updated 2026-12-07, for `docs/final-demo`: **no Month-1 demo clip.** The team records
-one demo video, the final one, after the participant sessions (`docs/demo-final.md`).
+Last updated 2026-12-07, for `docs/final-demo`: **no demo video.** No Month-1 clip and no
+final video: the demo is shown live at the presentation, prepared once when everything
+else is done (`docs/report/defense.md`).
 Before that: `fix/memory-own-replies` (stacked on `chore/study-prep`):
 a persona's own answers and emoji are left out of its memory, because Qwen3's Backseat
 repeated its last answer to nearly every chat message. **The prompts are re-frozen** at
@@ -111,7 +112,7 @@ p50/p95 measured on the RTX 4050.
 | W01 | ✅ Ollama client wrapper (#1, #2) | ✅ Canvas loop and input (#12) | ✅ Repo scaffold, lint/format, CI, branch rules (#5) |
 | W02 | ✅ Context builder (#9) | ✅ Streamer avatar, followers / donations / hype model (#14) | ✅ Event schema and bus contract (#3, #4) |
 | W03 | ✅ Fan persona prompt and parser (first commit) | ✅ Chat overlay (#12) | ✅ Mock-event harness (#6) |
-| W04 | ✅ Pipeline end to end, p50/p95 logged (#11, #14) | ✅ Hype meter, follower and donation counters (#14) | ✅ Bug bash done (#14); the Month-1 clip was dropped for one final video (2026-12-07) |
+| W04 | ✅ Pipeline end to end, p50/p95 logged (#11, #14) | ✅ Hype meter, follower and donation counters (#14) | ✅ Bug bash done (#14); the Month-1 clip was dropped: no demo video, the demo is live at the presentation (2026-12-07) |
 
 **SEG 02, Four Personas & Baseline (W05–W08).** Milestone M2: four personas live behind
 the safety filter, the mini-game playable start to finish, and the scripted baseline
@@ -129,19 +130,19 @@ scripted chat compared with real participants, p50/p95 reported, report ready to
 Sittipon's W09 benchmark (#24) and Shapphanyu's W09 polish (#26) are done. Shapphanyu has
 started W10–W12, and the study materials are ready (`docs/study/`), so the pilot session
 can run. **From here, most tasks need people**: the pilot, 15–20 participants, blind
-raters, a real face for the camera thresholds, the video and the rehearsal.
+raters, a real face for the camera thresholds, and the presentation.
 
 | Week | Sittipon (backend / AI) | Shapphanyu (frontend / game) | Prin (multimodal / QA) |
 |------|-------------------------|------------------------------|------------------------|
 | W09 | ✅ Full pipeline benchmark in Chrome: AI reply 507 / 721 ms p50 / p95, GPU 2.2 of 6 GB; the idle GPU explains the slower replies (#24, `docs/benchmark-w09.md`) | ✅ Overlay polish (#26): **the study panel showed at startup** (fixed, see below), coin store layout, Lurker lines dimmed | 🟡 Study materials done (#27): protocol, consent, questionnaire, `npm run study:order`, session log (`--log`). Shapphanyu ran a 3-person pilot of the game (#43); **a dry run of the full protocol (consent, questionnaire, session logs) is still to do** |
 | W10 | ✅ Prompt pass for the wave shooter from the bot pilot and #18's samples (#29, `docs/personas.md`): copied examples, loss-as-win, he/she and long Backseat lines all 0 of 44; local stays (no hosted API). Idle GPU: accept ~500 ms | ✅ Sound and reaction effects (#26); fixes from Shapphanyu's 3-person pilot: AI replies stopping (model unloaded), facecam blocking the player, a shot sound (#43, see below) | ⬜ Participant sessions, about 15–20 people, both conditions |
 | W11 | 🟡 Variety metrics (repeat rate, distinct-2), latency and failure analysis built (#28, `npm run study:analyze`); **the numbers come after the participant sessions** | 🟡 Optional camera done (#26): opt-in MediaPipe expression signal, tested with Chrome's fake camera; thresholds to tune on a real face | 🟡 Blind rating sheet, rater guide and analysis built (`npm run eval:runs`, `study:rating-sheet`, `study:analyze`); **needs 2–3 raters from outside the team** |
-| W12 | ✅ Setup docs: Ollama install, model pull, prompt versions, troubleshooting (`docs/setup.md`, #30) | 🟡 Draft clip and shot list (`docs/demo-final.md`); the final video after the participant sessions | 🟡 Report drafted with the measured parts filled (`docs/report/evaluation-report.md`) and a defense checklist (`docs/report/defense.md`); **results after the sessions, rehearsal with the team** |
+| W12 | ✅ Setup docs: Ollama install, model pull, prompt versions, troubleshooting (`docs/setup.md`, #30) | ✅ Draft clip and shot list (`docs/demo-final.md`); no final video: the demo is live at the presentation (2026-12-07) | 🟡 Report drafted with the measured parts filled (`docs/report/evaluation-report.md`) and a defense checklist (`docs/report/defense.md`); **results after the sessions, rehearsal with the team** |
 
-So far: 29 done, 6 started (Prin's W09 protocol dry run, W11 rating and
-W12 report, Shapphanyu's W11–W12, Sittipon's W11 analysis), 1 not started (Prin's W10
+So far: 30 done, 5 started (Prin's W09 protocol dry run, W11 rating and
+W12 report, Shapphanyu's W11, Sittipon's W11 analysis), 1 not started (Prin's W10
 participant sessions). **Everything left needs people**: the protocol dry run and the sessions, the raters, a
-real face for the camera, the video, the results in the report, and the rehearsal.
+real face for the camera, the results in the report, and the presentation.
 SEG 02 is complete; SEG 03 has started. `npm test` has no TODO
 tests left.
 
@@ -155,7 +156,7 @@ Don't change these without talking to the team first. The reasons are in the lin
 | The optional camera may load MediaPipe from a CDN (pinned), and stays off in the study | It's free (Apache 2.0) and loads only when the player turns the camera on | `docs/team-status.md`, W11 |
 | A second game: The Dark House and Just Chatting (#47), extras outside the study; study links show only Wave Survival | 2 of 3 W10 pilot players asked for one; the study measures one game | `docs/team-status.md`, #47 |
 | Touchy streamer messages (self-harm jokes, sex, groups of people, looks, where they live) get **fixed lines in both conditions**, never the model | Both models said harmful things the filter can't catch without blocking ordinary words; fixed lines keep it out of the comparison, like chat calls | `docs/service.md`, "Touchy messages" |
-| **One demo video**, the final one, recorded once after the participant sessions; no Month-1 clip | Recording a clip now and again at the end is the same work twice, and the final one shows the study's version | `docs/demo-final.md` |
+| **No demo video**: no Month-1 clip and no final video. The demo is shown live at the presentation, prepared once when everything else is done | The proposal asks for "a short demonstration", which a live demo is; a video would be extra work to redo after every fix | `docs/report/defense.md` |
 | Half the kills going without a chat line is fine for the study | Coalescing and the rate limit keep chat readable; both conditions get the same events | `docs/pilot-w08.md`, finding 1 |
 | The service sends each model reply **whole, once checked** (`streamPartials: false`); it appears at once (the type-in effect is off since 2026-12-04: it looked like unchecked text being generated) | A line can't be taken back once shown, so streamed partials can't guarantee failed or unsafe text never appears | `docs/service.md`, "Showing replies" |
 | Model replies run **one at a time** from a first-in, first-out queue, with deadlines counted from event arrival | One 6 GB GPU; and routing on "is the model busy" made the same events get different chat | `docs/service.md` |
@@ -337,8 +338,8 @@ These changes are on `master` (merged in #11):
    filter, which is also registered in `filters` (13/13 block, 16/16 allow). Your
    regression pass (#18) should show those as passing, not ⏸ known.
 
-The Month-1 demo clip (W04) is dropped: there's one demo video, the final one, recorded
-after the participant sessions (`docs/demo-final.md`). `docs/demo-m1.md` keeps the first
+The Month-1 demo clip (W04) is dropped, and so is the final video: the demo is shown live
+at the presentation (`docs/report/defense.md`). `docs/demo-m1.md` keeps the first
 bug bash (fixed bugs and known issues).
 
 **W08 is done (#18).** Run `npm run regression` (add `-- --model` with Ollama running)

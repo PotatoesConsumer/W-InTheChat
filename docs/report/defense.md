@@ -13,7 +13,9 @@ someone outside the team asking the questions.
    chat. If a display name is set on the profile page, chat calls you by it.
 3. F2 → Scripted chat: the same game and personas, fixed lines.
 4. Show `witc.latency()` in the console, or the top bar's p50/p95.
-5. Backup: the recorded demo video (`docs/demo-final.md`) in case the laptop misbehaves.
+5. Backup if the model misbehaves (there's no video): the scripted condition runs without
+   it (`npm run service -- --condition scripted`), and the eval run records in
+   `study-logs/eval-runs/` show real AI lines. Shot list: `docs/demo-final.md`.
 
 ## Who presents what
 
@@ -30,7 +32,7 @@ someone outside the team asking the questions.
 | Question | Short answer | Where |
 |---|---|---|
 | Why a 4B model and not something bigger? | It fits a 6 GB laptop GPU next to the game (about 3 GB) and replies in ~500 ms. We first used qwen2.5:3b; plain Qwen3 couldn't turn its thinking step off, but the 2507 Instruct build has none, and in our trials it read more like chat | `CLAUDE.md`, `docs/personas.md` |
-| Why not stream the reply as it's written? | A line can't be taken back once shown, so we only show text that has passed the safety filter. The game types it in instead | `docs/service.md`, "Showing replies" |
+| Why not stream the reply as it's written? | A line can't be taken back once shown, so we only show text that has passed the safety filter. The checked reply appears whole | `docs/service.md`, "Showing replies" |
 | How do you stop the Hater being abusive? | Prompt rules, then an output filter on every reply (blocks slurs, threats, attacks on the person), then a safe fallback line. Tested on a fixed safety set | `docs/personas.md`, `docs/service.md` |
 | How do you know the scripted chat is a fair baseline? | Same game, events, selector and persona labels; only the reply source differs. Minor events get the same templates in both | `docs/evaluation.md` |
 | Is it deterministic? | Routing never depends on timing: the same seed and events give the same chat choices. Checked by the harness's `same-choices` | `docs/pipeline-contract.md` |
@@ -47,5 +49,5 @@ someone outside the team asking the questions.
 
 - [ ] `npm run regression -- --model` passes on the demo laptop
 - [ ] The report's **[results]** placeholders are all filled
-- [ ] The video is on the laptop and on a USB stick
+- [ ] The whole demo runs once on the demo laptop that day, with the model warm
 - [ ] Each of us has rehearsed their part with a timer
