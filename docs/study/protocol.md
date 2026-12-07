@@ -57,7 +57,9 @@ first** (W09) with 2 people, fix what it finds, then run the 15–20 participant
 4. **Leave the camera off.** It's an optional extension and off on every page load. The
    study doesn't use it. The mic (voice input) is hidden on the study's links.
 5. Do a 1-minute check run with `?condition=ai&session=CHECK`: AI lines appear in chat
-   and the top bar shows reply latency. Then delete the `CHECK-*` files in `study-logs/`.
+   and `witc.latency()` in the console shows reply latency (study links hide it in the
+   top bar). Then delete the `CHECK-*` files in `study-logs/`, and the
+   `session-*` file the service wrote when it started.
 
 ## One participant (about 25 minutes)
 
@@ -68,11 +70,17 @@ Look up the participant's row in the schedule. Say nothing about which half is A
 2. **Instructions (1 min).** Read this out:
    > "You're a streamer playing a wave shooter. WASD moves, hold the mouse or use the
    > arrow keys to shoot, and 1–6 buy items in the shop between waves. Your chat is on
-   > the right. Please talk to your chat now and then, the way a streamer would. You'll
+   > the right. If you die, press Space to go again straight away. Please talk to your
+   > chat now and then, the way a streamer would. You'll
    > play twice for 5 minutes each, and I'll ask a few questions after each one."
-3. **Half 1 (5 min).** Open the schedule's *First URL*, for example
-   `http://localhost:5173/stream.html?condition=ai&session=P01`. Pick Wave Survival in the hub (study links show only Wave Survival).
-   Start a 5-minute timer when the first wave starts. When it ends, press Esc to pause.
+3. **Half 1 (5 min).** Close every other game tab first: every open game page sends its
+   events to the same service, into this participant's log. Open the schedule's *First
+   URL* in a new tab, for example
+   `http://localhost:5173/stream.html?condition=ai&session=P01`, and check it's a study
+   page: no Home / Stream / Profile nav, no mic button, no latency in the top bar. Pick
+   Wave Survival in the hub (study links show only Wave Survival). Start a 5-minute
+   timer when the first wave starts. Keep them playing until it ends (no pausing), then
+   press Esc to pause. Say nothing about the chat or the condition while they play.
 4. **Questions 1–5** for half 1 (2 min).
 5. **Half 2 (5 min).** Open the *Second URL* (same session, other condition). This
    reloads the page, so stats and chat start fresh and the service starts a new log
@@ -83,8 +91,10 @@ Look up the participant's row in the schedule. Say nothing about which half is A
    `responses-template.csv`): two rows per participant. Fill `preferred`,
    `preferred_why` and `watches_streams` on the half 2 row only.
 
-If a participant dies early, they just start another run from the hub. Play time counts
-from the first wave of half 1, not per run.
+If a participant dies early, they start another run at once (Space on the game-over
+screen). Nothing is logged while they sit on the game-over screen or the pause menu,
+and in the pilot that left halves with 1.5 and 3.7 minutes of play instead of 5. Play
+time counts from the first wave of the half, not per run.
 
 ## If something goes wrong
 
@@ -125,6 +135,21 @@ part of the results. After the pilot, note:
 - reply latency from the service's end-of-half stats, compared with W09's 507 / 721 ms.
 
 Fix what it finds, then run the participant sessions.
+
+**Done 2026-12-07** on the study machine (notes and tables in `study-logs/`, not
+committed):
+
+- Latency: AI replies 457 / 657 ms p50 / p95 (n=13), faster than W09's 507 / 721 ms. No
+  timeouts, fallbacks or filtered lines; peak GPU memory 6.0 of 12 GB.
+- 5 minutes is enough when it's all played (4 waves, 7 messages typed). It often
+  wasn't: T01's first half ran on a regular stream page left open in another tab
+  (its events went into T01's log), and other halves lost time on the game-over
+  screen. Hence the "close every other game tab" and "start another run at once" steps.
+- No question was unclear.
+- Gave the condition away: the top bar's reply latency (~10 ms scripted, ~500 ms AI).
+  Study links now hide it. Also, the researcher's remarks: say nothing during a half.
+- Both pilot players preferred the AI half; T01: "chat not really answer me (i said
+  what's 9+10 ...)" after the scripted half.
 
 ## After the sessions
 

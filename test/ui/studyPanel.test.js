@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { conditionFromUrl, sessionFromUrl, CONDITION_LABELS } from "../../src/ui/studyPanel.js";
+import {
+  conditionFromUrl,
+  sessionFromUrl,
+  showsLatency,
+  CONDITION_LABELS,
+} from "../../src/ui/studyPanel.js";
 import { SESSION_LABEL } from "../../src/service/sessionLog.js";
 import { CONDITIONS } from "../../src/service/pipeline.js";
 
@@ -30,4 +35,12 @@ test("sessionFromUrl reads ?session= with the service's label rule", () => {
     assert.equal(sessionFromUrl(`?session=${encodeURIComponent(bad)}`), null, bad);
     assert.ok(!SESSION_LABEL.test(bad), "the service refuses it too");
   }
+});
+
+test("the latency readout is hidden on the study's links (it gives the condition away)", () => {
+  assert.equal(showsLatency("?condition=ai&session=P07"), false);
+  assert.equal(showsLatency("?session=T01"), false);
+  assert.equal(showsLatency(""), true);
+  assert.equal(showsLatency("?condition=scripted"), true);
+  assert.equal(showsLatency("?bot=good&seed=1"), true, "the benchmark still shows it");
 });

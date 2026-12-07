@@ -1,6 +1,11 @@
 # Team status and handoff
 
-Last updated 2026-12-07, for `docs/regression-2026-12-07`: the regression pass with the real
+Last updated 2026-12-08, for `fix/study-hide-latency`: **the 2-person pilot ran on
+2026-12-07** (`docs/study/protocol.md`, "The pilot"): AI replies 457 / 657 ms, no
+failures. Its fixes: study links hide the top bar's reply latency (it gave the condition
+away), and the protocol says to close other game tabs, restart after a death at once and
+say nothing during a half. Next: the 15–20 participant sessions. Before that:
+`docs/regression-2026-12-07`: the regression pass with the real
 model on the study machine found no regressions (`docs/regression/2026-12-07.md`); the
 logging service was checked with a test session. Before that: `docs/report-details`: the study machine is the desktop with
 an RTX 3060 12 GB (Ryzen 5 5500, 16 GB RAM); participants are friends of the team who play
@@ -146,7 +151,7 @@ raters, a real face for the camera thresholds, and the presentation.
 
 | Week | Sittipon (backend / AI) | Shapphanyu (frontend / game) | Prin (multimodal / QA) |
 |------|-------------------------|------------------------------|------------------------|
-| W09 | ✅ Full pipeline benchmark in Chrome: AI reply 507 / 721 ms p50 / p95, GPU 2.2 of 6 GB; the idle GPU explains the slower replies (#24, `docs/benchmark-w09.md`) | ✅ Overlay polish (#26): **the study panel showed at startup** (fixed, see below), coin store layout, Lurker lines dimmed | 🟡 Study materials done (#27): protocol, consent, questionnaire, `npm run study:order`, session log (`--log`). Shapphanyu ran a 3-person pilot of the game (#43); **a dry run of the full protocol (consent, questionnaire, session logs) is still to do** |
+| W09 | ✅ Full pipeline benchmark in Chrome: AI reply 507 / 721 ms p50 / p95, GPU 2.2 of 6 GB; the idle GPU explains the slower replies (#24, `docs/benchmark-w09.md`) | ✅ Overlay polish (#26): **the study panel showed at startup** (fixed, see below), coin store layout, Lurker lines dimmed | ✅ Study materials done (#27): protocol, consent, questionnaire, `npm run study:order`, session log (`--log`). Shapphanyu ran a 3-person pilot of the game (#43); the 2-person dry run of the full protocol ran on 2026-12-07 (`docs/study/protocol.md`, "The pilot") |
 | W10 | ✅ Prompt pass for the wave shooter from the bot pilot and #18's samples (#29, `docs/personas.md`): copied examples, loss-as-win, he/she and long Backseat lines all 0 of 44; local stays (no hosted API). Idle GPU: accept ~500 ms | ✅ Sound and reaction effects (#26); fixes from Shapphanyu's 3-person pilot: AI replies stopping (model unloaded), facecam blocking the player, a shot sound (#43, see below) | ⬜ Participant sessions, about 15–20 people, both conditions |
 | W11 | 🟡 Variety metrics (repeat rate, distinct-2), latency and failure analysis built (#28, `npm run study:analyze`); **the numbers come after the participant sessions** | 🟡 Optional camera done (#26): opt-in MediaPipe expression signal, tested with Chrome's fake camera; thresholds to tune on a real face | 🟡 Blind rating sheet, rater guide and analysis built (`npm run eval:runs`, `study:rating-sheet`, `study:analyze`); **needs 2–3 raters from outside the team** |
 | W12 | ✅ Setup docs: Ollama install, model pull, prompt versions, troubleshooting (`docs/setup.md`, #30) | ✅ Draft clip and shot list (`docs/demo-final.md`); no separate video: the demo is in the recorded presentation (2026-12-07) | 🟡 Report drafted with the measured parts filled (`docs/report/evaluation-report.md`) and a defense checklist (`docs/report/defense.md`); **results after the sessions, rehearsal with the team** |

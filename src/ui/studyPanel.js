@@ -18,6 +18,15 @@ export function sessionFromUrl(search) {
   return value && /^[A-Za-z0-9_-]{1,32}$/.test(value) ? value : null;
 }
 
+/**
+ * Whether the top bar shows the reply latency. Not on the study's links (`?session=`):
+ * scripted replies take ~10 ms and the model's ~500 ms, so the number gives the condition
+ * away (found in the pilot). `witc.latency()` in the console still has it.
+ */
+export function showsLatency(search) {
+  return !new URLSearchParams(search).has("session");
+}
+
 /** The condition asked for in the URL, or null to keep whatever the service runs. */
 export function conditionFromUrl(search) {
   const value = new URLSearchParams(search).get("condition");
