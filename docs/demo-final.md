@@ -1,8 +1,9 @@
 # Final demo video (W12)
 
 A short video of the prototype for the defense: about 2 minutes, a person playing,
-AI chat on, with narration. Record it after the participant sessions (Prin's W10), so
-any fixes from them are in.
+AI chat on, with narration. **It's the project's only demo video** (there's no Month-1
+clip; decided 2026-12-07), so record it once, after the participant sessions (Prin's W10),
+with the study's frozen version and any fixes from them in.
 
 ## Draft clip
 
@@ -32,9 +33,9 @@ doesn't change the stats or chat.
 |------|------|-----|
 | 0:00 | The game hub; pick Wave Survival | What the project is: a streamer simulator where a local model plays the chat |
 | 0:15 | Wave 1: shoot slimes, chat reacts to kills | Minor events get instant template lines; big moments get a model reply |
-| 0:35 | Clear a wave: the "WAVE CLEARED!" banner, an AI line types in, followers go up | The four personas (Fan, Hater, Backseat Gamer, Lurker), each in its own color |
-| 0:55 | Type a question in chat ("which way do I go?") | The player's line (ADMIN), then a persona answers it |
-| 1:10 | A donation: the alert by the cam, the gold chat line | Donations come from big moments, mostly a few dollars |
+| 0:35 | Clear a wave: the "WAVE CLEARED!" banner, an AI line appears, followers go up | The four personas (Fan, Hater, Backseat Gamer, Lurker), each in its own color |
+| 0:55 | Type a question in chat ("which way do I go?") | The player's line (broadcaster badge), then a persona answers it |
+| 1:10 | A donation: the alert at the top of the video, the gold chat line | Donations come from big moments, mostly a few dollars |
 | 1:25 | The shop and the coin store: buy a pack, donations go down | The game reads stream stats; the model never changes them |
 | 1:40 | Point at the top bar's reply p50 / p95 | Latency measured live; the W09 benchmark numbers |
 | 1:50 | Get hit until low HP and clear a wave: "CLOSE CALL!" | Ends on a reaction |
