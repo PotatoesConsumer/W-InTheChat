@@ -1,6 +1,8 @@
 # Team status and handoff
 
-Last updated 2026-12-07, for `docs/report-details`: the study machine is the desktop with
+Last updated 2026-12-07, for `docs/regression-2026-12-07`: the regression pass with the real
+model on the study machine found no regressions (`docs/regression/2026-12-07.md`); the
+logging service was checked with a test session. Before that: `docs/report-details`: the study machine is the desktop with
 an RTX 3060 12 GB (Ryzen 5 5500, 16 GB RAM); participants are friends of the team who play
 games; the report has no future work (the final submission ends the project); advisor
 Dr. Jonathan Hoyin Chan. Before that: `docs/final-report`: **the final submission** (due 2026-12-15
