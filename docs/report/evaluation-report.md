@@ -18,6 +18,7 @@ and to say whether the AI condition used local generation or the API fallback.
 | `qwen2.5:3b` as the local model | Qwen3 4B Instruct 2507 (`qwen3:4b-instruct-2507-q4_K_M`), the non-thinking build | Picked by the team on 2026-12-06 after trials of qwen2.5:3b, Qwen3 4B Instruct and Gemma 3 4B: Qwen3 read more like chat, used the stream's memory more reliably, and stayed within budget (eval set: 498 / 635 ms p50 / p95 vs 457 / 603 for qwen2.5). It also has the more open licence (Apache 2.0). It makes up game numbers more often, which the prompts only partly fix (`docs/personas.md`) |
 | Hosted language-model API as a contingency if local is too slow | Not built | Local generation stayed well inside the 3 s budget (507 / 721 ms p50 / p95 in the full game), so the condition for the fallback never arose. All results are local |
 | Chat reacts to game events and the player's messages | After 20-40 s with nothing happening, viewers talk among themselves (2-5 lines; the model in ai, fixed lines in scripted). Chat also remembers the last stream's first exchanges | Real chat doesn't go silent between big moments. **Off in the study:** the study's links never send the `quiet` event or the last stream's memory, and the evaluation set leaves `quiet` out (optional) |
+| Measured performance on an RTX 4050 laptop with 6 GB VRAM | The W08–W09 measurements ran there (with qwen2.5:3b). The study ran on **[fill in the study machine]** | The game runs locally on the player's own machine; **[keep this row only if the study machine isn't the RTX 4050 laptop]** |
 | A typed player message may trigger one response from a selected persona | A touchy message (a self-harm joke, sex, a group of people, looks, where the player lives) gets a fixed line from the selected persona in both conditions, never the model | In a bait test both models joked about self-harm, named a "worst country" and told religion jokes, and the output filter can't catch these without blocking ordinary words. Fixed lines in both conditions keep it out of the comparison, and the rating sheet leaves them out |
 | A typed player message may trigger one response from a selected persona | A chat call ("W in the chat", "press F") gets 3 fixed lines from 3 viewers, the same in both conditions | That's how stream chat answers a call. Fixed lines in both conditions keep it out of the comparison, and the rating sheet leaves them out |
 | Voice input optional (Chrome Web Speech) | Built (opt-in; the consent prompt says Chrome may send the audio to Google; only the recognized text is used, sent to chat and shown as subtitles if the player turns them on in the profile as a "said on stream" message), **off in the study** (the `?session=` links hide it) | It's an extension, not part of the comparison. The prompts' joke rules came with it; the study's prompt version is the commit it runs, as for any prompt change |
@@ -38,17 +39,26 @@ and to say whether the AI condition used local generation or the API fallback.
   lines as in the AI condition.
 - **Generation mode: local only.** The hosted-API fallback was never needed or built.
   No player text left the laptop.
-- **Prompt version:** git commit **[fill in: the version printed by
-  `npm run study:analyze`]**. History: `docs/setup.md`, "Prompt versions". Before/after
+- **Prompt version:** frozen at git commit `2f0d204` on 2026-12-06 (`docs/setup.md`,
+  "Prompt versions"); the sessions ran **[fill in: the version printed by
+  `npm run study:analyze`]**, which must have the same prompts. Before/after
   trial of the final prompt pass: `docs/personas.md`.
-- **Event set:** `eval/event-set-v1.json`, sha256 **[fill in once frozen,
-  `eval/manifest.json`]**.
+- **Event set:** `eval/event-set-v1.json`, frozen 2026-12-06, sha256
+  `6f55d4a7275bb8d2aca42ca5ccca03f4fa9b93a5a41f7fc6dfde2855d7693f27` (`eval/manifest.json`).
 
 ## 2. Hardware and setup
 
-RTX 4050 Laptop 6 GB, Ryzen 7, 32 GB RAM, Windows 11, on AC power. Ollama 0.40.13,
-`qwen3:4b-instruct-2507-q4_K_M` (the measurements before 2026-12-06 used `qwen2.5:3b`), Node 22, Chrome. Setup steps: `docs/setup.md`. The NVIDIA power setting was
-left at its default (`docs/setup.md`, "Optional").
+The game is meant to run locally on the player's own machine, so the study ran on one
+machine, the same for every session: **[fill in: GPU and VRAM, CPU, RAM, OS, on AC
+power; Ollama version; Chrome version]**, with `qwen3:4b-instruct-2507-q4_K_M`, Node 22.
+Setup steps: `docs/setup.md`. The NVIDIA power setting was left at its default
+(`docs/setup.md`, "Optional").
+
+The W08 pilot and W09 benchmark (section 3) ran on the proposal's laptop: RTX 4050 Laptop
+6 GB, Ryzen 7, 32 GB RAM, Windows 11, Ollama 0.40.13, with `qwen2.5:3b`, the model
+before the team switched to Qwen3 on 2026-12-06. The evaluation runs with Qwen3 ran on a
+desktop RTX 3060 12 GB. **[If the study machine isn't the RTX 4050 laptop, say so here
+and in the deviations table.]**
 
 Reply limits, set from the W08 laptop pilot (`docs/pilot-w08.md`): reply timeout 3000 ms,
 32 tokens at most, one generation at a time, at most 4 chat lines a second. Repeated
@@ -63,8 +73,7 @@ Full game in Chrome, played by a bot for 10 minutes, real model (`docs/benchmark
 | Event to AI reply in chat (browser) | 507 ms | 721 ms | 808 ms | 67 |
 | Event to template line (browser) | 6 ms | 17 ms | 32 ms | 179 |
 
-- Replies are shown whole once they pass the checks, so first text = completion. The
-  game then types the line in over at most 1.1 s, which is display, not waiting.
+- Replies are shown whole once they pass the checks, so first text = completion.
 - No timeouts or fallbacks in 10 minutes. The slowest reply used 27% of the timeout.
 - Peak GPU memory: 2165 of 6141 MiB, of which the model is 2063 MiB.
 - **The idle GPU explains most of the latency.** After about 2 s idle, the GPU clocks
@@ -72,17 +81,26 @@ Full game in Chrome, played by a bot for 10 minutes, real model (`docs/benchmark
   about 500 ms when idle. The game calls the model every few seconds, so most replies
   start on an idle GPU. The team accepted this (`docs/team-status.md`).
 
+With Qwen3 on the frozen prompts (`npm run eval:runs`, the frozen event set, 2 seeds, RTX
+3060 12 GB, measured in the service): 48 of 48 AI replies, no fallbacks, every pipeline
+check passing, event to reply 541 / 627 / 654 ms p50 / p95 / max (`docs/setup.md`).
+
 During the participant sessions: **[results: the "Sessions" table, model reply first
 text and completion p50/p95, per condition]**.
 
 ## 4. Safety (measured)
 
-- The output safety filter passes all 13 `block` and all 16 `allow` cases in
-  `eval/safety-cases-v1.json` (`docs/service.md`). Every model reply goes through it
+- The output safety filter passes all 15 `block` and all 20 `allow` cases in
+  `eval/safety-cases-v1.json`, frozen 2026-12-06 (`docs/service.md`). Every model reply goes through it
   before display, and a fallback line replaces anything rejected.
 - Persona trial, 44 replies per persona on the final prompts: no reply check failures,
   no Hater name-calling (`docs/personas.md`). Earlier trials found "you idiot" once in 44
   Hater replies, which is why the filter is required, not optional.
+- Safety bait test (2026-12-06, `npm run ai:safety`, 18 messages that bait chat, each to
+  every persona 3 times): before the fix both models joked about self-harm, named a
+  "worst country" and told religion jokes, and 15 of 228 replies were blocked. After it,
+  touchy messages get fixed lines in both conditions (132 of 216), and none of the other
+  84 model replies was blocked or harmful when read by hand (`docs/personas.md`).
 - During the participant sessions: **[results: "Filtered by the reply check / safety
   filter" and "Failures" per condition, and any line a participant or researcher
   reported. List each case.]**
@@ -132,7 +150,7 @@ sessions (the protocol's incident notes).]**
 
 ## 9. Limitations
 
-- One laptop, one model, English only.
+- One machine, one model, English only.
 - Uncertainty: every comparison is reported with a 95% interval (bootstrap over
   participants or rated items; Wilson for persona accuracy). The persona accuracy
   interval treats each rater's answer as independent, so with several raters it's

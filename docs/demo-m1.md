@@ -2,9 +2,9 @@
 
 How to run the Month-1 demo, what the clip should show, and what the bug bash found.
 
-> **The Month-1 clip won't be recorded** (decided 2026-12-07): there's no demo video; the
-> demo is shown live at the presentation (`docs/report/defense.md`). This page stays for
-> the bug bash.
+> **The Month-1 clip won't be recorded** (decided 2026-12-07): there's no separate demo
+> video; the demo is part of the recorded final presentation (`docs/report/defense.md`).
+> This page stays for the bug bash.
 The milestone (proposal, M1): **the game loop with chat overlay running end to end, with
 the Fan persona answering game events and the player's chat.**
 

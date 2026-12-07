@@ -4,6 +4,11 @@ A checklist for the W12 rehearsal: the demo, who says what, and the questions we
 likely to get, each with where the answer is. Rehearse once with a timer and once with
 someone outside the team asking the questions.
 
+The course's final submission (due 2026-12-15 16:30, each of us submits) is the final
+report, the code, a declaration of our own contributions, and a **recorded** final
+presentation. Record the presentation with the demo in it (screen and voice, e.g. OBS or
+Win+Alt+G), then keep these notes for any live questions.
+
 ## The demo (5 minutes)
 
 1. Start Ollama, `npm run service`, `npm run dev` **before** the defense. The first model
@@ -13,7 +18,7 @@ someone outside the team asking the questions.
    chat. If a display name is set on the profile page, chat calls you by it.
 3. F2 → Scripted chat: the same game and personas, fixed lines.
 4. Show `witc.latency()` in the console, or the top bar's p50/p95.
-5. Backup if the model misbehaves (there's no video): the scripted condition runs without
+5. Backup if the model misbehaves while recording: the scripted condition runs without
    it (`npm run service -- --condition scripted`), and the eval run records in
    `study-logs/eval-runs/` show real AI lines. Shot list: `docs/demo-final.md`.
 

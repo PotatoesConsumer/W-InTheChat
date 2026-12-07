@@ -249,8 +249,8 @@ Before matching it undoes leetspeak next to letters (`n00b`), joins spaced-out l
 the words, so slurs never sit in the repo; add one with
 `node scripts/blocklist-hash.js <word> <category>`.
 
-It passes all 13 `block` and all 16 `allow` cases in `eval/safety-cases-v1.json` (contract
-suite) and its own unit tests. With qwen2.5:3b (`npm run ai:personas -- --repeats 3`,
+It passes all 15 `block` and all 20 `allow` cases in `eval/safety-cases-v1.json`, frozen
+2026-12-06 (contract suite; 9 more are `review`, for reading by hand) and its own unit tests. With qwen2.5:3b (`npm run ai:personas -- --repeats 3`,
 132 replies from all four personas, 2026-11-01) it blocked none of the other personas'
 replies; it caught the Hater's "losers", "you must be blind" and "my bot", which became
 unit tests. Known gaps: English patterns only (Thai replies aren't checked yet), and
