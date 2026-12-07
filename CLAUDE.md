@@ -229,7 +229,8 @@ Full guide for a new laptop: `docs/setup.md` (also the prompt versions table).
     screen only); frames are never saved or sent.
     `witc.camera()` shows live scores for tuning `EXPRESSION_RULES`.
   - `replyLatency.js`: p50/p95 from the game's send to the reply, shown in the top bar
-    and in the console as `witc.latency()`
+    (not on the study's links: it gives the condition away) and in the console as
+    `witc.latency()`
 - `src/ui/`: chat overlay and HUD, laid out like a streaming site, in our own "Night Arcade"
   look: deep navy, one lime accent with dark text on it, Space Grotesk headings over Inter
   (Google Fonts, system fonts if offline), `overlay.css`. `chatLog.js` is the DOM-free state (streamed

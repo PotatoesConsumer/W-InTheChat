@@ -59,7 +59,12 @@ import { createGameEvent, createChatEvent } from "../events/schema.js";
 import { connectToService, DEFAULT_SERVICE_URL } from "../service/client.js";
 import { createChatOverlay } from "../ui/chatOverlay.js";
 import { createStatsHud } from "../ui/statsHud.js";
-import { createStudyPanel, conditionFromUrl, sessionFromUrl } from "../ui/studyPanel.js";
+import {
+  createStudyPanel,
+  conditionFromUrl,
+  sessionFromUrl,
+  showsLatency,
+} from "../ui/studyPanel.js";
 import {
   createProfileStore,
   DEFAULT_PROFILE,
@@ -301,6 +306,8 @@ async function showStatus(status) {
       ? `Connected to ${serviceUrl}`
       : `No chat service at ${serviceUrl}. Start it with: npm run service`;
 }
+
+document.getElementById("latency").hidden = !showsLatency(location.search);
 
 function showLatency() {
   const { completion } = latency.summary().all;
