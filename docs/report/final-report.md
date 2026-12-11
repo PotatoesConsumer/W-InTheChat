@@ -199,7 +199,7 @@ audio are never stored or sent to the model. Both are hidden in the study.
   CDN links only for the extras.
 - **Process:** branches and pull requests reviewed by a teammate, `npm run check` (lint,
   format, tests) before every PR; a shared status file (`docs/team-status.md`).
-- **Tests:** 456 unit and contract tests (`npm test`), none needing Ollama. The contract
+- **Tests:** 457 unit and contract tests (`npm test`), none needing Ollama. The contract
   suite runs deterministic checks against the real pipeline: event routing, persona
   selection, statistics, response limits and fallbacks, plus the proposal's edge cases
   (event bursts, empty or irrelevant input, slow, failing, malformed and unsafe
